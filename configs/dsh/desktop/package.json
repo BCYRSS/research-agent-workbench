@@ -1,0 +1,19 @@
+{
+  "name": "dsh-profile-desktop",
+  "private": true,
+  "dependencies": {
+    "@deepseek-ai/dsh-experimental-plugin-market-bundle": "0.2.2-rc.5",
+    "@xilin3/dsh-prompt-persona": "github:Xilin3/dsh-prompt-persona#de1c814724d1ef3b8bca25440e9859bc1642048f"
+  },
+  "dsh": {
+    "profile": {
+      "bundles": [
+        "@deepseek-ai/dsh-base",
+        "@deepseek-ai/dsh-web-app",
+        "@deepseek-ai/dsh-experimental-auto-review",
+        "@deepseek-ai/dsh-experimental-plugin-market-bundle",
+        "@xilin3/dsh-prompt-persona"
+      ]
+    }
+  }
+}

@@ -1,0 +1,25 @@
+# Secrets & credentials (never commit)
+*.key
+*.pem
+*.p12
+*.pfx
+*secret*
+*token*
+*credential*
+.env
+.env.*
+auth.json
+
+# Binaries, logs & caches
+*.dll
+*.exe
+*.log
+*.bak
+*.tmp
+__pycache__/
+*.pyc
+node_modules/
+extracted.bak-*/
+.doc2x_cache/
+sessions/
+_backup/
