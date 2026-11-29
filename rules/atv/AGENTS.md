@@ -16,18 +16,21 @@
   - `_backup/<相对路径>`：修改工作区内已有文件前，按相对路径镜像备份最近 1 版；
   - `logs/session-log.md`：每次实质工作完成后末尾追加 1 条简短记录（日期、会话目录、任务、角色、产出路径）。
 - **文件保护、规则维护与交互**：
-  - 工作区外文件**严禁直接修改**（须先复制到工作区内再改；已明确授权同步的双区配置文件除外）；
+  - 工作区外文件**严禁直接修改**（须先复制到工作区内再改；已明确授权同步的辅助区 `AGENTS.md` 与 §3 指定笔记同步路径除外）；
   - 发现已有文稿/数据/代码错误时，先指出位置与原因并询问确认，再输出修改文件；任务长耗时或超时立即暂停，分析原因与调整方案并征得同意后再继续；
   - 永久性格式/排版/风格要求同步精简写入 §3；**修改 `AGENTS.md` 时须尽量精简文字并完整保留原意**，且每次修改后若对辅助 Agent（如 DSH）有用，须同步精简更新至其独立工作区 `AGENTS.md`（先备份至其 `_backup\` 并保持双区工具/目录独立）。
 - **防断流与缓存控制**：
-  - 已有文件优先用 `edit_file` 局部修改；新建或大改长文稿（> ~120 行或 > ~3000 字）先写大纲与前 1～2 节再分次追加，同轮不并行写多份超长文档，断流后必须缩小写入粒度；
-  - 大量原文精读交只读子智能体，避免在长对话半途直接切换模型（防缓存归零重算），上下文过大时提醒 `/compact` 或落盘换新对话接力。
+  - 已有文件优先用 `edit_file` 局部修改；新建或大改长文稿（> ~120 行或 > ~3000 字）先写大纲与前 1～2 节再分次追加，同轮不并行写多份超长文档；排版/构建脚本须直接读取本地 `.md`/数据文件，禁在脚本内硬编码整篇长文；
+  - **多模态与重负载错峰**：上下文已含长审稿报告或多张图片时，禁同轮并发「读高清大图/多页 PDF + 写长文 + 跑脚本」，须先完成文本落盘，下一轮再单独执行脚本排版或视觉抽检；
+  - **断流恢复与保缓存**：断流/服务重启恢复后先核查磁盘已落盘产物（防重复重写）并立即缩小单次写入粒度；大量原文精读交只读子智能体，避免在长对话或后台长任务运行/重连中途切换模型（防缓存归零触发二次超时），上下文过大时提醒 `/compact` 或落盘换新对话接力。
 
 ## 3. 永久性偏好记忆（细节按需读取对应 Skill）
 - **DeepSeek 交叉验证**：按 `dsh-cross-review` Skill 调用 `<TOOLS_DIR>\dsh-review\dsh_review.py`（`deepseek-flash` max 思考、只读、在 `<DSH_WORK_DIR>` 运行，与主工作区各自读各自的 `AGENTS.md`，禁止 DSH 递归调用；PDF/图片自动先走 `doc2x` 缓存解析，涉密/未发表内容送审前先脱敏），审稿结果存当前会话 `outputs/` 并保留 DSH 会话 ID。
-- **文献研读双体系**：
-  - **自读模式（`lit-study-self`）**：主智能体直读英文 PDF 写《文献研读报告.md》→ DSH 直读该 `.md` 审稿修订 → 大白话讲透并互动答疑（不做 PPT/演讲稿）。
-  - **组会汇报模式（`lit-report-ppt`）**：按步推进——先研读并大白话讲透 → 提取原图（保留 PDF 原图自带版权水印）、查封面及学者信息（华人查实中文名/母校/头衔，名后不加 `*`）→ 基于模板与 `ppt_helper.py` 生成或先备份再就地修改 **≤15 页** PPT（总结页零个人启发）→ 定稿后写大白话演讲稿。
+- **云端 Qoder 双模联动（可选）**：按 `qoder-cross-review` Skill 调用 `<TOOLS_DIR>\qoder-review\qoder_bridge.py` 走 SSH 调度个人云端主机：`--mode review` 跑只读异构三方盲审（禁传涉密/未发表数据，自动复用 `doc2x`）；`--mode dev` 委托编写个人主页、Nginx 与纯 Python 定时脚本（走 `git` 留痕，严禁在无人值守爬虫中写入套餐订阅 Key）。
+- **文献检索与检索式构建**：先用 `paper-lookup`（MIT 开源学术 API 技能）查 OpenAlex/Crossref/Europe PMC 获取真 DOI 与真实英文术语；再用 `lit-query-builder` 精炼输出 WoS/Scopus/ScienceDirect/知网/万方标准布尔检索式与直达链接（配合校内权限检索或 `.ris/.bib` 批量筛重）。
+- **文献研读双体系**（**研读报告统一套用 `shared/templates/文献研读报告_标准模板.md`，经 DSH 审稿修订定稿后可同步一份纯净 `.md` 副本至 `<OBSIDIAN_VAULT>\研读报告\研读报告_<简称>.md` 供移动端复习**，禁拷图片/缓存）：
+  - **自读模式（`lit-study-self`）**：主智能体直读英文 PDF 写《文献研读报告.md》→ DSH 直读该 `.md` 审稿修订并同步 Obsidian → 大白话讲透并互动答疑（不做 PPT/演讲稿）。
+  - **组会汇报模式（`lit-report-ppt`）**：按步推进——先研读、DSH 审修并同步 Obsidian，大白话讲透 → 提取原图（保留 PDF 原图自带版权水印）、查封面及学者信息（华人查实中文名/母校/头衔，名后不加 `*`）→ 基于模板与 `ppt_helper.py` 生成或先备份再就地修改 **≤15 页** PPT（总结页零个人启发）→ 定稿后写大白话演讲稿。
 - **PPT 永久去红线与自检**：生成或修改任何 PPT 必调 `shared/templates/ppt_helper.py` 的 `finalize_and_save()`（写入 `noProof="1"` 并清除 `• ` 与页码重影），并用本地 PowerPoint COM 导出 PNG 自检排版。
 - **Draw.io 流程与设备框图**：按 `drawio-diagram` Skill 调用 `<TOOLS_DIR>\drawio-helper\drawio_helper.py` 驱动本地 Draw.io Desktop 导出内嵌源码的高清 PNG/PDF/SVG 并视觉自检排版；数据统计图走 `tavotto-figure`。
-- **GitHub 私有工作台同步**（可选）：修改双区 `AGENTS.md`、定制 Skills、`shared/templates/ppt_helper.py`、`shared/scripts/`、`shared/notes/`、DSH 配置补丁或工具脚本后，运行自己的私有库 `Sync-GitHubWorkbench.ps1` 完成脱敏检查并推送。
+- **GitHub 私有工作台同步（可选）**：修改双区 `AGENTS.md`、定制 Skills、`shared/templates/`、`shared/scripts/`、`shared/notes/`、DSH 配置补丁或工具脚本后，运行自己的私有库 `Sync-GitHubWorkbench.ps1` 完成脱敏检查并推送。

@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$WorkspaceDir = 'D:\ResearchWorkspace',
     [string]$DshWorkDir   = 'D:\DSH_Workspace',
     [string]$ToolsDir     = 'D:\AGYTools',
@@ -70,9 +70,10 @@ Copy-CleanFile (Join-Path $dshRoot 'headless\cordis.patch.yml') 'configs\dsh\hea
 Copy-CleanFile (Join-Path $dshRoot 'headless\package.json') 'configs\dsh\headless\package.json'
 
 Copy-CleanFile (Join-Path $WorkspaceDir 'shared\templates\ppt_helper.py') 'templates\ppt_helper.py'
+Copy-CleanFile (Join-Path $WorkspaceDir 'shared\templates\文献研读报告_标准模板.md') 'templates\文献研读报告_标准模板.md'
 
 Sync-DirectoryClean (Join-Path $WorkspaceDir 'shared\scripts') 'scripts' `
-    -excludeDirs @('__pycache__', '_backup', '.git', 'data', 'raw', 'tmp') `
+    -excludeDirs @('__pycache__', '_backup', '.git', 'data', 'raw', 'tmp', 'cloud_inbox') `
     -excludeFiles @('*.pyc', '*.bak', '*.tmp', '*.log', '*token*', '*secret*', '*credential*', '*.csv', '*.xlsx', '*.pptx', '*.docx', '*.pdf')
 
 Sync-DirectoryClean (Join-Path $WorkspaceDir 'shared\notes') 'notes' `
@@ -88,6 +89,10 @@ Sync-DirectoryClean (Join-Path $ToolsDir 'dsh-review') 'tools\dsh-review' `
     -excludeFiles @('*.pyc', '*.bak', '*.tmp', '*.log')
 
 Sync-DirectoryClean (Join-Path $ToolsDir 'drawio-helper') 'tools\drawio-helper' `
+    -excludeDirs @('__pycache__', '_backup', '.git') `
+    -excludeFiles @('*.pyc', '*.bak', '*.tmp', '*.log')
+
+Sync-DirectoryClean (Join-Path $ToolsDir 'qoder-review') 'tools\qoder-review' `
     -excludeDirs @('__pycache__', '_backup', '.git') `
     -excludeFiles @('*.pyc', '*.bak', '*.tmp', '*.log')
 

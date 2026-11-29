@@ -10,6 +10,7 @@ description: 文献研读-组会汇报版（含研读报告、≤15 页无红线
 - **公共固定资产**（位于 `<WORKSPACE_DIR>\shared\templates\`）：
   - **PPT 母版**：`<WORKSPACE_DIR>\shared\templates\master_template.pptx`（建议提前放入自己课题组的标准 16:9 母版，并配置好 `noProof="1"`）；
   - **标准范例**：`<WORKSPACE_DIR>\shared\templates\example_template.pptx`（可选）；
+  - **研读模板**：`<WORKSPACE_DIR>\shared\templates\文献研读报告_标准模板.md`；
   - **Python 辅助库**：`<WORKSPACE_DIR>\shared\templates\ppt_helper.py`（封装了字体锁定、去红波浪线 `noProof="1"`、去 `• ` 圆点符号、原生 `<a:fld>` 页码修复、等比居中插图、底部栏生成及就地修改备份函数）；
   - **固定署名**：汇报人 `<你的姓名>` ｜ 指导教师 `<导师姓名>`（使用前替换为自己信息）。
 - **执行节奏铁律**：**一步一步来**（先出报告与大白话讲透 → 确认后再出 PPT → 审阅/手动微调后就地修改 → 最后出配套大白话演讲稿；**不做组会问答小抄**）。
@@ -20,8 +21,8 @@ description: 文献研读-组会汇报版（含研读报告、≤15 页无红线
 
 ### 第一步：主智能体精读 PDF 撰写《文献研读报告.md》 + DeepSeek 直接审读 `.md`
 1. 在 `<WORKSPACE_DIR>\sessions\<YYYY-MM-DD>_<主题简称>_<会话短ID>\outputs\` 下创建会话产出目录。
-2. 对照英文 PDF 原文与图表撰写《文献研读报告_<简称>.md》（核准所有实验数字、粒径、浓度、流速、采样周期、准确率等；将结合个人课题方向的启发留在报告中供自读参考）。
-3. 调用 `<TOOLS_DIR>\dsh-review\dsh_review.py` 让 DeepSeek（`deepseek-flash` max 推理只读模式）**直接读取该 `研读报告_<简称>.md`** 进行交叉审稿，并根据审稿意见修订报告。
+2. 严格套用 `<WORKSPACE_DIR>\shared\templates\文献研读报告_标准模板.md`（`〇～十一 + 附` 全套结构，删除模板顶部说明块），对照英文 PDF 原文与图表撰写《文献研读报告_<简称>.md》（核准所有实验数字、粒径、浓度、流速、采样周期、准确率等；将结合个人课题方向的启发留在报告第七节供自读参考）。
+3. 调用 `<TOOLS_DIR>\dsh-review\dsh_review.py` 让 DeepSeek（`deepseek-flash` max 推理只读模式）**直接读取该 `研读报告_<简称>.md`** 进行交叉审稿，并根据审稿意见修订报告；修订定稿后**立即在本步同步保存一份纯净 `.md` 副本至 `<OBSIDIAN_VAULT>\研读报告\研读报告_<简称>.md`**（若使用 Obsidian 同步，不拷贝图片或缓存，不等到后续 PPT 全部完成才输出）。
 
 ### 第二步：先用最浅显的大白话讲明白文献
 - 在动手做 PPT 之前，用最通俗直白的大白话讲清楚：**这篇（或这几篇）文献到底干了什么事、核心原理是什么、实验怎么做的、有什么结果和局限**。

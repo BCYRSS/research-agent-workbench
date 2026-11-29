@@ -1,0 +1,146 @@
+{
+  "journals": [
+    {
+      "key": "EST",
+      "name": "Environmental Science & Technology",
+      "short_name": "ES&T",
+      "issn": "0013-936X",
+      "category": "env",
+      "filter_mode": "all",
+      "rss_url": null,
+      "crossref_rows": 25
+    },
+    {
+      "key": "WR",
+      "name": "Water Research",
+      "short_name": "Water Res.",
+      "issn": "0043-1354",
+      "category": "env",
+      "filter_mode": "all",
+      "rss_url": "https://rss.sciencedirect.com/publication/science/00431354",
+      "crossref_rows": 25
+    },
+    {
+      "key": "CEJ",
+      "name": "Chemical Engineering Journal",
+      "short_name": "CEJ",
+      "issn": "1385-8947",
+      "category": "env",
+      "filter_mode": "all",
+      "rss_url": "https://rss.sciencedirect.com/publication/science/13858947",
+      "crossref_rows": 35
+    },
+    {
+      "key": "JHM",
+      "name": "Journal of Hazardous Materials",
+      "short_name": "J. Hazard. Mater.",
+      "issn": "0304-3894",
+      "category": "env",
+      "filter_mode": "all",
+      "rss_url": "https://rss.sciencedirect.com/publication/science/03043894",
+      "crossref_rows": 30
+    },
+    {
+      "key": "JCP",
+      "name": "Journal of Cleaner Production",
+      "short_name": "J. Clean. Prod.",
+      "issn": "0959-6526",
+      "category": "env",
+      "filter_mode": "all",
+      "rss_url": "https://rss.sciencedirect.com/publication/science/09596526",
+      "crossref_rows": 30
+    },
+    {
+      "key": "NComms",
+      "name": "Nature Communications",
+      "short_name": "Nat. Commun.",
+      "issn": "2041-1723",
+      "category": "general",
+      "filter_mode": "keyword_filter",
+      "rss_url": "https://www.nature.com/ncomms.rss",
+      "crossref_rows": 35
+    },
+    {
+      "key": "HardwareX",
+      "name": "HardwareX",
+      "short_name": "HardwareX",
+      "issn": "2468-0672",
+      "category": "hardware",
+      "filter_mode": "all",
+      "rss_url": "https://rss.sciencedirect.com/publication/science/24680672",
+      "crossref_rows": 20
+    },
+    {
+      "key": "SA_B",
+      "name": "Sensors and Actuators B: Chemical",
+      "short_name": "Sens. Actuators B",
+      "issn": "0925-4005",
+      "category": "hardware",
+      "filter_mode": "all",
+      "rss_url": "https://rss.sciencedirect.com/publication/science/09254005",
+      "crossref_rows": 25
+    },
+    {
+      "key": "SA_A",
+      "name": "Sensors and Actuators A: Physical",
+      "short_name": "Sens. Actuators A",
+      "issn": "0924-4247",
+      "category": "hardware",
+      "filter_mode": "all",
+      "rss_url": "https://rss.sciencedirect.com/publication/science/09244247",
+      "crossref_rows": 25
+    },
+    {
+      "key": "Mechatronics",
+      "name": "Mechatronics",
+      "short_name": "Mechatronics",
+      "issn": "0957-4158",
+      "category": "hardware",
+      "filter_mode": "keyword_filter",
+      "rss_url": "https://rss.sciencedirect.com/publication/science/09574158",
+      "crossref_rows": 20
+    }
+  ],
+  "news_feeds": [
+    {
+      "key": "ScienceDaily_Env",
+      "name": "ScienceDaily Environment",
+      "url": "https://www.sciencedaily.com/rss/earth_climate/environmental_science.xml"
+    },
+    {
+      "key": "PhysOrg_Env",
+      "name": "Phys.org Environment",
+      "url": "https://phys.org/rss-feed/earth-news/environment/"
+    }
+  ],
+  "keywords": {
+    "high_3": [
+      "microplastic", "nanoplastic", "pfas", "perfluoro", "polyfluoro",
+      "nontarget", "non-target", "emerging contaminant", "wastewater",
+      "resource recovery", "critical mineral", "microfluidic", "microwave sensor",
+      "water quality", "water treatment", "membrane fouling", "electrochemical",
+      "heavy metal", "environmental monitoring", "water sampler", "open-source hardware"
+    ],
+    "mid_2": [
+      "sensor", "biosensor", "monitoring", "automated", "automation",
+      "robotics", "robot", "mechatronic", "actuator", "peristaltic",
+      "valve", "pump", "3d print", "3d-printed", "arduino", "esp32",
+      "cfd", "machine learning", "deep learning", "neural network",
+      "computer vision", "spectroscopy", "raman", "ftir", "adsorption",
+      "catalysis", "photocataly", "ozonation", "sludge", "pollutant",
+      "contaminant", "aerosol", "particulate matter", "desalination",
+      "reactor", "defluorination", "remediation", "separation"
+    ],
+    "low_1": [
+      "water", "soil", "air quality", "marine", "effluent",
+      "toxicity", "sustainability", "circular economy", "sampling",
+      "detection", "portable", "low-cost", "real-time", "field deploy"
+    ],
+    "negative_3": [
+      "cancer", "tumor", "carcinoma", "leukemia", "alzheimer",
+      "parkinson", "psychiatric", "autism", "surgical", "laparoscopic",
+      "cardiac", "myocardial", "galaxy", "supernova", "black hole",
+      "exoplanet", "clinical trial", "chemotherapy", "immunotherapy"
+    ]
+  }
+}

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>科研文献雷达｜顶刊目录 &amp; 硬件参考</title>
+  <style>
+    :root {
+      --bg: #f6f8f7;
+      --card: #ffffff;
+      --ink: #1b2420;
+      --muted: #5c6b64;
+      --accent: #0f6b3e;
+      --accent-soft: #e6f3ec;
+      --hw: #1d4ed8;
+      --hw-soft: #eaf1ff;
+      --star: #b45309;
+      --star-soft: #fef3c7;
+      --news: #7c3aed;
+      --news-soft: #f3e8ff;
+      --border: #dfe6e2;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 18px 16px 48px; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .head-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px; }
+    h1 { margin: 0; font-size: 1.35rem; color: var(--accent); }
+    .meta { font-size: 0.85rem; color: var(--muted); }
+    .links-row { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.84rem; }
+    .pill-link {
+      text-decoration: none;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+    .controls {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    input[type="search"], select {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--ink);
+    }
+    input[type="search"] { flex: 1 1 240px; }
+    select { flex: 0 1 240px; }
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; align-items: center; }
+    .badge {
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .b-env { background: var(--accent-soft); color: var(--accent); }
+    .b-hw { background: var(--hw-soft); color: var(--hw); }
+    .b-gen { background: #eef2f7; color: #334155; }
+    .b-star { background: var(--star-soft); color: var(--star); }
+    .b-oa { background: #dcfce7; color: #166534; }
+    .b-news { background: var(--news-soft); color: var(--news); }
+    .date-tag { font-size: 0.78rem; color: var(--muted); margin-left: auto; }
+    .title {
+      font-size: 1.02rem;
+      font-weight: 600;
+      margin: 2px 0 6px;
+    }
+    .title a { color: var(--ink); text-decoration: none; }
+    .title a:hover { color: var(--accent); text-decoration: underline; }
+    .subline { font-size: 0.83rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .tags { font-size: 0.78rem; color: var(--accent); margin-top: 6px; }
+    details { margin-top: 8px; }
+    summary { cursor: pointer; font-size: 0.84rem; color: var(--accent); user-select: none; }
+    .abs { margin-top: 6px; font-size: 0.88rem; color: #33413b; background: #f9fbfa; padding: 10px 12px; border-radius: 8px; border-left: 3px solid var(--accent); }
+    .btn-mini {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 0.76rem;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .btn-mini:hover { border-color: var(--accent); color: var(--accent); }
+    .empty { text-align: center; padding: 32px; color: var(--muted); background: var(--card); border-radius: var(--radius); border: 1px dashed var(--border); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="head-top">
+      <h1>科研文献雷达 &amp; 顶刊弹药库</h1>
+      <div class="meta" id="metaLine">加载中...</div>
+    </div>
+    <div class="links-row">
+      <a class="pill-link" href="feed.xml" target="_blank">RSS 聚合源 (feed.xml)</a>
+      <a class="pill-link" href="digest_latest.md" target="_blank">精选 Markdown (digest_latest.md)</a>
+      <a class="pill-link" href="digest_latest.json" target="_blank">NotebookLM 接口 (JSON)</a>
+    </div>
+  </header>
+
+  <section class="controls">
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-mode="star">★ 重点推荐</button>
+      <button class="tab" data-mode="all">全部论文</button>
+      <button class="tab" data-mode="env">环境顶刊</button>
+      <button class="tab" data-mode="hardware">硬件 / 传感 / 机电</button>
+      <button class="tab" data-mode="news">前沿新闻</button>
+    </div>
+    <div class="filter-row">
+      <input type="search" id="searchBox" placeholder="搜索标题、摘要、DOI、关键词（如 microplastic / PFAS / pump）...">
+      <select id="journalSelect">
+        <option value="">全部期刊 / 来源</option>
+      </select>
+    </div>
+  </section>
+
+  <main class="list" id="listBox"></main>
+</div>
+
+<script>
+const state = { data: null, mode: 'star', q: '', journal: '' };
+
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function copyText(txt, btn) {
+  navigator.clipboard?.writeText(txt).then(() => {
+    const old = btn.textContent;
+    btn.textContent = '已复制';
+    setTimeout(() => btn.textContent = old, 1200);
+  });
+}
+
+function render() {
+  const d = state.data;
+  if (!d) return;
+  const list = document.getElementById('listBox');
+  const q = state.q.trim().toLowerCase();
+  const jSel = state.journal;
+
+  let items = [];
+  if (state.mode === 'news') {
+    items = d.news.map(n => ({ ...n, _kind: 'news' }));
+  } else {
+    items = d.articles.filter(a => {
+      if (state.mode === 'star' && !a.starred) return false;
+      if (state.mode === 'env' && a.category !== 'env') return false;
+      if (state.mode === 'hardware' && a.category !== 'hardware') return false;
+      if (state.mode === 'all' && a.filter_mode === 'keyword_filter' && !a.starred) return false;
+      return true;
+    }).map(a => ({ ...a, _kind: 'article' }));
+  }
+
+  items = items.filter(it => {
+    if (jSel && (it.journal_key || it.source_key) !== jSel) return false;
+    if (!q) return true;
+    const hay = [it.title, it.abstract, it.summary, it.doi, it.authors, (it.matched_tags || []).join(' ')].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+
+  if (!items.length) {
+    list.innerHTML = '<div class="empty">当前筛选条件下暂无条目，可切换「全部论文」或清空搜索词。</div>';
+    return;
+  }
+
+  list.innerHTML = items.map(it => {
+    if (it._kind === 'news') {
+      return `
+        <article class="item">
+          <div class="badges">
+            <span class="badge b-news">${esc(it.source_name)}</span>
+            ${it.score >= 3 ? '<span class="badge b-star">★ 高相关</span>' : ''}
+            <span class="date-tag">${esc((it.published_at || '').slice(0, 10))}</span>
+          </div>
+          <div class="title"><a href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.title)}</a></div>
+          ${it.matched_tags?.length ? `<div class="tags">命中词：${esc(it.matched_tags.join(', '))}</div>` : ''}
+          ${it.summary ? `<details><summary>展开新闻摘要</summary><div class="abs">${esc(it.summary)}</div></details>` : ''}
+        </article>`;
+    }
+    const catCls = it.category === 'hardware' ? 'b-hw' : (it.category === 'env' ? 'b-env' : 'b-gen');
+    const url = it.doi ? `https://doi.org/${encodeURIComponent(it.doi)}` : (it.url || '#');
+    const issueStr = [it.volume ? `Vol.${it.volume}` : '', it.issue ? `No.${it.issue}` : ''].filter(Boolean).join(' ');
+    return `
+      <article class="item">
+        <div class="badges">
+          <span class="badge ${catCls}">${esc(it.journal_short)}</span>
+          ${it.starred ? `<span class="badge b-star">★ 推荐 (${it.score})</span>` : ''}
+          ${it.is_oa ? `<span class="badge b-oa">OA 开放获取</span>` : ''}
+          ${issueStr ? `<span class="badge b-gen">${esc(issueStr)}</span>` : ''}
+          <span class="date-tag">${esc((it.published_at || '').slice(0, 10))}</span>
+        </div>
+        <div class="title"><a href="${esc(url)}" target="_blank" rel="noopener">${esc(it.title)}</a></div>
+        <div class="subline">
+          <span>${esc(it.authors || '未知作者')}</span>
+          ${it.doi ? `<span>DOI: ${esc(it.doi)}</span> <button class="btn-mini" onclick='copyText(${JSON.stringify(it.doi)}, this)'>复制 DOI</button>` : ''}
+          ${it.oa_url ? `<a class="btn-mini" style="text-decoration:none" href="${esc(it.oa_url)}" target="_blank" rel="noopener">OA 原文</a>` : ''}
+        </div>
+        ${it.matched_tags?.length ? `<div class="tags">命中方向词：${esc(it.matched_tags.join(', '))}</div>` : ''}
+        ${it.abstract ? `<details><summary>展开英文摘要</summary><div class="abs">${esc(it.abstract)}</div></details>` : ''}
+      </article>`;
+  }).join('');
+}
+
+async function init() {
+  const res = await fetch('data.json', { cache: 'no-store' });
+  const d = await res.json();
+  state.data = d;
+  document.getElementById('metaLine').textContent =
+    `最近抓取：${d.generated_at} ｜ 累计收录论文 ${d.stats.total_articles} 篇（推荐 ${d.stats.starred_articles} 篇）｜ 新闻 ${d.stats.total_news} 条`;
+
+  const sel = document.getElementById('journalSelect');
+  d.sources.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s.key;
+    opt.textContent = s.label;
+    sel.appendChild(opt);
+  });
+
+  document.getElementById('tabs').addEventListener('click', e => {
+    const btn = e.target.closest('.tab');
+    if (!btn) return;
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.mode = btn.dataset.mode;
+    render();
+  });
+  document.getElementById('searchBox').addEventListener('input', e => { state.q = e.target.value; render(); });
+  document.getElementById('journalSelect').addEventListener('change', e => { state.journal = e.target.value; render(); });
+  render();
+}
+init();
+</script>
+</body>
+</html>
