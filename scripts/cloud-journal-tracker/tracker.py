@@ -584,15 +584,18 @@ def row_to_article(r: sqlite3.Row) -> dict[str, Any]:
 
 def export_all(conn: sqlite3.Connection, cfg: dict[str, Any], out_dir: Path, now_str: str) -> None:
     conn.row_factory = sqlite3.Row
+    today_str = now_str[:10]
     art_rows = conn.execute(
-        "SELECT * FROM articles ORDER BY (CASE WHEN abstract!='' THEN 0 ELSE 1 END), published_at DESC, score DESC LIMIT 350"
+        "SELECT * FROM articles WHERE published_at <= ? ORDER BY (CASE WHEN abstract!='' THEN 0 ELSE 1 END), published_at DESC, score DESC LIMIT 350",
+        (today_str,),
     ).fetchall()
     news_rows = conn.execute(
-        "SELECT * FROM news ORDER BY published_at DESC, score DESC LIMIT 80"
+        "SELECT * FROM news WHERE published_at <= ? ORDER BY published_at DESC, score DESC LIMIT 80",
+        (today_str,),
     ).fetchall()
-    total_articles = conn.execute("SELECT COUNT(*) FROM articles").fetchone()[0]
-    starred_articles = conn.execute("SELECT COUNT(*) FROM articles WHERE starred = 1").fetchone()[0]
-    total_news = conn.execute("SELECT COUNT(*) FROM news").fetchone()[0]
+    total_articles = conn.execute("SELECT COUNT(*) FROM articles WHERE published_at <= ?", (today_str,)).fetchone()[0]
+    starred_articles = conn.execute("SELECT COUNT(*) FROM articles WHERE published_at <= ? AND starred = 1", (today_str,)).fetchone()[0]
+    total_news = conn.execute("SELECT COUNT(*) FROM news WHERE published_at <= ?", (today_str,)).fetchone()[0]
 
     articles = [row_to_article(r) for r in art_rows]
     news = [
@@ -685,7 +688,9 @@ def export_all(conn: sqlite3.Connection, cfg: dict[str, Any], out_dir: Path, now
     )
     (out_dir / "feed.xml").write_text(rss_xml, encoding="utf-8")
 
-    all_rows = conn.execute("SELECT * FROM articles ORDER BY published_at DESC, score DESC").fetchall()
+    all_rows = conn.execute("SELECT * FROM articles WHERE published_at <= ? ORDER BY published_at DESC, score DESC", (today_str,)).fetchall()
+    for old_md in ARCHIVE_DIR.glob("*.md"):
+        old_md.unlink()
     buckets: dict[str, list[dict[str, Any]]] = {}
     for r in all_rows:
         art = row_to_article(r)
