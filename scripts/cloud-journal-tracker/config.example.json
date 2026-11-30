@@ -113,6 +113,12 @@
       "url": "https://phys.org/rss-feed/earth-news/environment/"
     }
   ],
+  "arxiv": {
+    "enabled": true,
+    "categories": ["cs.RO", "eess.SY", "cs.CV", "cs.LG", "physics.app-ph", "physics.ins-det"],
+    "max_results": 80,
+    "min_score": 2
+  },
   "keywords": {
     "high_3": [
       "microplastic", "nanoplastic", "pfas", "perfluoro", "polyfluoro",
@@ -129,7 +135,8 @@
       "computer vision", "spectroscopy", "raman", "ftir", "adsorption",
       "catalysis", "photocataly", "ozonation", "sludge", "pollutant",
       "contaminant", "aerosol", "particulate matter", "desalination",
-      "reactor", "defluorination", "remediation", "separation"
+      "reactor", "defluorination", "remediation", "separation",
+      "control system", "autonomous", "microcontroller", "stm32", "lidar", "pid", "mpc", "soft robot"
     ],
     "low_1": [
       "water", "soil", "air quality", "marine", "effluent",

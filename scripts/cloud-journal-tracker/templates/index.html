@@ -2,256 +2,968 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>科研文献雷达｜顶刊目录 &amp; 硬件参考</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#F3EEE4">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>科研文献雷达 · PaperScroll</title>
   <style>
     :root {
-      --bg: #f6f8f7;
-      --card: #ffffff;
-      --ink: #1b2420;
-      --muted: #5c6b64;
-      --accent: #0f6b3e;
-      --accent-soft: #e6f3ec;
-      --hw: #1d4ed8;
-      --hw-soft: #eaf1ff;
-      --star: #b45309;
-      --star-soft: #fef3c7;
-      --news: #7c3aed;
-      --news-soft: #f3e8ff;
-      --border: #dfe6e2;
-      --radius: 12px;
+      --paper: #F3EEE4;
+      --paper-2: #EAE3D6;
+      --card: #FFFDF8;
+      --ink: #1C1A16;
+      --ink-2: #47423A;
+      --muted: #7C7467;
+      --rule: #D6CCBA;
+      --accent: #0F6B3E;
+      --accent-soft: rgba(15, 107, 62, 0.11);
+      --seal: #C23B22;
+      --seal-soft: rgba(194, 59, 34, 0.10);
+      --hw: #1D4ED8;
+      --hw-soft: rgba(29, 78, 216, 0.10);
+      --arxiv: #0E7490;
+      --arxiv-soft: rgba(14, 116, 144, 0.11);
+      --ochre: #A8761A;
+      --ochre-soft: rgba(168, 118, 26, 0.13);
+      --news: #7C3AED;
+      --news-soft: rgba(124, 58, 237, 0.10);
+      --prob-bg: rgba(194, 59, 34, 0.08);
+      --prob-bd: #C23B22;
+      --meth-bg: rgba(15, 107, 62, 0.08);
+      --meth-bd: #0F6B3E;
+      --res-bg: rgba(29, 78, 216, 0.08);
+      --res-bd: #1D4ED8;
+      --safe-t: env(safe-area-inset-top, 0px);
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --mast-h: 48px;
+      --tabbar-h: 54px;
     }
-    * { box-sizing: border-box; }
-    body {
+    body[data-theme="light"] {
+      --paper: #F6F8F7;
+      --paper-2: #EBF0ED;
+      --card: #FFFFFF;
+      --ink: #1B2420;
+      --ink-2: #3A4640;
+      --muted: #5C6B64;
+      --rule: #DCE3DF;
+    }
+    body[data-theme="dark"] {
+      --paper: #12110E;
+      --paper-2: #1C1A15;
+      --card: #191814;
+      --ink: #EFE8DA;
+      --ink-2: #CFC6B5;
+      --muted: #8E8677;
+      --rule: #342F28;
+      --accent: #34D399;
+      --accent-soft: rgba(52, 211, 153, 0.14);
+      --seal: #F06A50;
+      --seal-soft: rgba(240, 106, 80, 0.16);
+      --hw: #60A5FA;
+      --hw-soft: rgba(96, 165, 250, 0.15);
+      --arxiv: #22D3EE;
+      --arxiv-soft: rgba(34, 211, 238, 0.15);
+      --ochre: #FBBF24;
+      --ochre-soft: rgba(251, 191, 36, 0.15);
+      --prob-bg: rgba(240, 106, 80, 0.13);
+      --prob-bd: #F06A50;
+      --meth-bg: rgba(52, 211, 153, 0.12);
+      --meth-bd: #34D399;
+      --res-bg: rgba(96, 165, 250, 0.13);
+      --res-bd: #60A5FA;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: var(--bg);
+      padding: 0;
+      background: var(--paper);
       color: var(--ink);
-      line-height: 1.55;
+      font-family: -apple-system, BlinkMacSystemFont, "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.52;
     }
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 18px 16px 48px; }
-    header {
+    body.deck-active {
+      height: 100dvh;
+      height: 100vh;
+      overflow: hidden;
+    }
+    @supports (height: 100dvh) {
+      body.deck-active { height: 100dvh; }
+    }
+
+    /* ===== Compact Top Masthead ===== */
+    .mast {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: calc(var(--mast-h) + var(--safe-t));
+      padding: var(--safe-t) 12px 0;
+      background: var(--paper);
+      border-bottom: 1.5px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .mast-brand {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+    }
+    .mast-title {
+      font-weight: 800;
+      font-size: 1.02rem;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    .mast-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-family: ui-monospace, Consolas, monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mast-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: none;
+    }
+    .pill-btn {
+      border: 1px solid var(--rule);
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px 20px;
-      margin-bottom: 14px;
-    }
-    .head-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px; }
-    h1 { margin: 0; font-size: 1.35rem; color: var(--accent); }
-    .meta { font-size: 0.85rem; color: var(--muted); }
-    .links-row { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.84rem; }
-    .pill-link {
-      text-decoration: none;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 4px 10px;
+      color: var(--ink);
       border-radius: 999px;
-      font-weight: 500;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
-    .controls {
+    .pill-btn.active {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+
+    /* ===== Mobile & Desktop Vertical Scroll-Snap Deck ===== */
+    .deck-viewport {
+      height: calc(100dvh - var(--mast-h) - var(--tabbar-h) - var(--safe-t) - var(--safe-b));
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .deck-viewport::-webkit-scrollbar { display: none; }
+
+    .snap-slide {
+      height: 100%;
+      width: 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      padding: 10px 12px 10px;
+      display: flex;
+      justify-content: center;
+    }
+    .snap-card {
+      position: relative;
+      width: 100%;
+      max-width: 980px;
+      height: 100%;
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px 14px;
-      margin-bottom: 14px;
+      border: 1px solid var(--rule);
+      border-radius: 16px;
+      box-shadow: 0 8px 24px -12px rgba(28, 26, 22, 0.2);
+      padding: 14px 16px 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .card-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 2px;
+      scrollbar-width: none;
+    }
+    .card-body::-webkit-scrollbar { display: none; }
+
+    /* Desktop wide spread inside snap-card */
+    @media (min-width: 880px) {
+      .snap-slide { padding: 18px 24px; }
+      .snap-card { padding: 22px 26px 12px; }
+      .card-grid {
+        display: grid;
+        grid-template-columns: 1.08fr 0.92fr;
+        gap: 22px;
+        height: 100%;
+      }
+      .card-col-right {
+        border-left: 1px dashed var(--rule);
+        padding-left: 20px;
+        overflow-y: auto;
+      }
+    }
+    @media (max-width: 879px) {
+      .card-col-right { display: none; }
+      .snap-card .headline-zh { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+      .snap-card .headline-en { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+      .snap-card .pmr-zh { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+      .snap-card .pmr-en { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+      .snap-card .card-body { overflow: hidden; }
+    }
+
+    /* Rubber stamp venue seal */
+    .seal {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: ui-monospace, Consolas, monospace;
+      font-weight: 700;
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      color: var(--seal);
+      border: 1.5px solid var(--seal);
+      background: var(--seal-soft);
+      padding: 2px 7px;
+      border-radius: 4px;
+      transform: rotate(-1.5deg);
+    }
+    .seal.env { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+    .seal.hw { color: var(--hw); border-color: var(--hw); background: var(--hw-soft); }
+    .seal.arxiv { color: var(--arxiv); border-color: var(--arxiv); background: var(--arxiv-soft); }
+    .seal.news { color: var(--news); border-color: var(--news); background: var(--news-soft); }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip {
+      font-size: 0.71rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--paper-2);
+      color: var(--ink-2);
+      font-weight: 600;
+    }
+    .chip.star { background: var(--ochre-soft); color: var(--ochre); }
+    .chip.oa { background: var(--accent-soft); color: var(--accent); }
+    .date-pos {
+      margin-left: auto;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-family: ui-monospace, Consolas, monospace;
+    }
+
+    .kicker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--seal);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .headline-zh {
+      font-size: 1.12rem;
+      font-weight: 800;
+      line-height: 1.32;
+      color: var(--ink);
+      margin: 0;
+    }
+    .headline-en {
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--muted);
+      margin: 0;
+    }
+    .headline-en.solo {
+      font-size: 1.05rem;
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .byline {
+      font-size: 0.76rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Problem / Method / Result glance blocks */
+    .pmr-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 2px;
+    }
+    .pmr {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border-left: 3px solid transparent;
+      font-size: 0.86rem;
+      line-height: 1.46;
+    }
+    .pmr.p { background: var(--prob-bg); border-left-color: var(--prob-bd); }
+    .pmr.m { background: var(--meth-bg); border-left-color: var(--meth-bd); }
+    .pmr.r { background: var(--res-bg); border-left-color: var(--res-bd); }
+    .pmr-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      margin-right: 6px;
+      text-transform: uppercase;
+    }
+    .pmr.p .pmr-tag { color: var(--prob-bd); }
+    .pmr.m .pmr-tag { color: var(--meth-bd); }
+    .pmr.r .pmr-tag { color: var(--res-bd); }
+    .pmr-zh { color: var(--ink); font-weight: 500; }
+    .pmr-en { display: block; color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+
+    .num {
+      color: var(--seal);
+      font-weight: 800;
+      background: var(--seal-soft);
+      padding: 0 3px;
+      border-radius: 3px;
+    }
+
+    .tags-line {
+      font-size: 0.73rem;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    /* Bottom Action Bar inside Card (PaperScroll thumb strip) */
+    .card-actions {
+      flex: none;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1.5px solid var(--ink);
+      margin-top: 8px;
+      padding-top: 4px;
+    }
+    .act-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      min-height: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 0.71rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      border-radius: 8px;
+    }
+    .act-btn:active { background: var(--paper-2); transform: scale(0.95); }
+    .act-btn.on-like { color: var(--seal); }
+    .act-btn.on-skip { color: var(--muted); opacity: 0.75; }
+    .act-ic { font-size: 1.05rem; line-height: 1; }
+
+    /* Bottom Persistent Tab Bar (Mobile & Quick Switch) */
+    .tabbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 25;
+      height: calc(var(--tabbar-h) + var(--safe-b));
+      padding-bottom: var(--safe-b);
+      background: var(--paper);
+      border-top: 1px solid var(--rule);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .tb-item {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 0.69rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tb-item.active { color: var(--accent); font-weight: 800; }
+    .tb-ic { font-size: 1.08rem; line-height: 1; }
+
+    /* ===== List View Mode (Desktop/Quick Scan) ===== */
+    .list-wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 12px calc(var(--tabbar-h) + 28px + var(--safe-b));
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-    .tab {
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--ink);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      cursor: pointer;
-    }
-    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .filter-row { display: flex; flex-wrap: wrap; gap: 8px; }
-    input[type="search"], select {
-      padding: 8px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.92rem;
-      background: #fff;
-      color: var(--ink);
-    }
-    input[type="search"] { flex: 1 1 240px; }
-    select { flex: 0 1 240px; }
-    .list { display: flex; flex-direction: column; gap: 10px; }
-    .item {
+    .list-card {
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border: 1px solid var(--rule);
+      border-radius: 12px;
       padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
-    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; align-items: center; }
-    .badge {
-      font-size: 0.76rem;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-weight: 600;
+    .list-ops {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
     }
-    .b-env { background: var(--accent-soft); color: var(--accent); }
-    .b-hw { background: var(--hw-soft); color: var(--hw); }
-    .b-gen { background: #eef2f7; color: #334155; }
-    .b-star { background: var(--star-soft); color: var(--star); }
-    .b-oa { background: #dcfce7; color: #166534; }
-    .b-news { background: var(--news-soft); color: var(--news); }
-    .date-tag { font-size: 0.78rem; color: var(--muted); margin-left: auto; }
-    .title {
-      font-size: 1.02rem;
-      font-weight: 600;
-      margin: 2px 0 6px;
-    }
-    .title a { color: var(--ink); text-decoration: none; }
-    .title a:hover { color: var(--accent); text-decoration: underline; }
-    .subline { font-size: 0.83rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .tags { font-size: 0.78rem; color: var(--accent); margin-top: 6px; }
-    details { margin-top: 8px; }
-    summary { cursor: pointer; font-size: 0.84rem; color: var(--accent); user-select: none; }
-    .abs { margin-top: 6px; font-size: 0.88rem; color: #33413b; background: #f9fbfa; padding: 10px 12px; border-radius: 8px; border-left: 3px solid var(--accent); }
-    .btn-mini {
-      border: 1px solid var(--border);
-      background: #fff;
-      border-radius: 6px;
-      padding: 2px 8px;
-      font-size: 0.76rem;
-      cursor: pointer;
+    .btn-xs {
+      border: 1px solid var(--rule);
+      background: var(--paper);
       color: var(--ink);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      text-decoration: none;
     }
-    .btn-mini:hover { border-color: var(--accent); color: var(--accent); }
-    .empty { text-align: center; padding: 32px; color: var(--muted); background: var(--card); border-radius: var(--radius); border: 1px dashed var(--border); }
+    .btn-xs.on { background: var(--seal-soft); border-color: var(--seal); color: var(--seal); font-weight: 700; }
+
+    /* ===== Slide-up Sheets (Filter/Settings + Close Reading) ===== */
+    .sheet-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .sheet-mask.hidden { display: none; }
+    .sheet {
+      width: 100%;
+      max-width: 680px;
+      max-height: 84dvh;
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 18px 18px 0 0;
+      border-top: 1px solid var(--rule);
+      padding: 16px 18px calc(22px + var(--safe-b));
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    @media (min-width: 720px) {
+      .sheet-mask { align-items: center; padding: 20px; }
+      .sheet { border-radius: 16px; border: 1px solid var(--rule); }
+    }
+    .sheet-hd {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 8px;
+    }
+    .sheet-title { font-weight: 800; font-size: 1rem; }
+    .seg-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .seg {
+      display: inline-flex;
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--paper);
+    }
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .seg button.active { background: var(--ink); color: var(--paper); font-weight: 700; }
+    input[type="search"], select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 0.9rem;
+    }
+    .abs-full {
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--ink-2);
+      background: var(--paper);
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--rule);
+    }
+    .sent-p { background: var(--prob-bg); padding: 1px 3px; border-radius: 3px; }
+    .sent-m { background: var(--meth-bg); padding: 1px 3px; border-radius: 3px; }
+    .sent-r { background: var(--res-bg); padding: 1px 3px; border-radius: 3px; }
+
+    /* Double-tap floating heart + load more slide */
+    .heart-burst {
+      position: fixed;
+      z-index: 60;
+      font-size: 64px;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.4);
+      animation: popHeart 0.7s ease forwards;
+    }
+    @keyframes popHeart {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+      35% { opacity: 1; transform: translate(-50%, -60%) scale(1.15); }
+      100% { opacity: 0; transform: translate(-50%, -120%) scale(1.25); }
+    }
+    .swipe-cue {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--muted);
+      padding-top: 2px;
+      animation: bob 2s ease-in-out infinite;
+    }
+    @keyframes bob { 50% { transform: translateY(-3px); } }
+    .empty-box {
+      margin: 24px auto;
+      max-width: 460px;
+      text-align: center;
+      padding: 30px 20px;
+      background: var(--card);
+      border: 1px dashed var(--rule);
+      border-radius: 14px;
+      color: var(--muted);
+    }
   </style>
 </head>
-<body>
-<div class="wrap">
-  <header>
-    <div class="head-top">
-      <h1>科研文献雷达 &amp; 顶刊弹药库</h1>
-      <div class="meta" id="metaLine">加载中...</div>
-    </div>
-    <div class="links-row">
-      <a class="pill-link" href="feed.xml" target="_blank">RSS 聚合源 (feed.xml)</a>
-      <a class="pill-link" href="digest_latest.md" target="_blank">精选 Markdown (digest_latest.md)</a>
-      <a class="pill-link" href="digest_latest.json" target="_blank">NotebookLM 接口 (JSON)</a>
-    </div>
-  </header>
+<body class="deck-active" data-theme="paper">
 
-  <section class="controls">
-    <div class="tabs" id="tabs">
-      <button class="tab active" data-mode="star">★ 重点推荐</button>
-      <button class="tab" data-mode="all">全部论文</button>
-      <button class="tab" data-mode="env">环境顶刊</button>
-      <button class="tab" data-mode="hardware">硬件 / 传感 / 机电</button>
-      <button class="tab" data-mode="news">前沿新闻</button>
-    </div>
-    <div class="filter-row">
-      <input type="search" id="searchBox" placeholder="搜索标题、摘要、DOI、关键词（如 microplastic / PFAS / pump）...">
-      <select id="journalSelect">
-        <option value="">全部期刊 / 来源</option>
-      </select>
-    </div>
-  </section>
+<header class="mast">
+  <div class="mast-brand">
+    <span class="mast-title">科研文献雷达</span>
+    <span class="mast-sub" id="mastSub">加载中...</span>
+  </div>
+  <div class="mast-btns">
+    <button class="pill-btn" id="viewBtn" title="切换刷卡/列表">📃 列表</button>
+    <button class="pill-btn" id="filterBtn">🔍 筛选</button>
+  </div>
+</header>
 
-  <main class="list" id="listBox"></main>
+<main id="stage"></main>
+
+<nav class="tabbar" id="tabbar">
+  <button class="tb-item active" data-mode="star"><span class="tb-ic">★</span><span>推荐</span></button>
+  <button class="tb-item" data-mode="env"><span class="tb-ic">🌿</span><span>环境</span></button>
+  <button class="tb-item" data-mode="hw_ax"><span class="tb-ic">⚙</span><span>硬件/AI</span></button>
+  <button class="tb-item" data-mode="liked"><span class="tb-ic">♥</span><span>收藏</span></button>
+  <button class="tb-item" data-mode="news"><span class="tb-ic">📰</span><span>动态</span></button>
+</nav>
+
+<!-- Filter & Settings Sheet -->
+<div class="sheet-mask hidden" id="filterSheet">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-hd">
+      <span class="sheet-title">检索、频道与阅读偏好</span>
+      <button class="pill-btn" onclick="closeSheet('filterSheet')">完成</button>
+    </div>
+    <input type="search" id="searchBox" placeholder="搜标题、中文译文、DOI、关键词 (如 microplastic / robot)...">
+    <select id="journalSelect">
+      <option value="">全部期刊 / 来源</option>
+    </select>
+    <div class="seg-row">
+      <span class="mast-sub">精准频道</span>
+      <div class="seg" id="modeSeg">
+        <button data-val="star">推荐</button>
+        <button data-val="hardware">只看硬件</button>
+        <button data-val="arxiv">只看arXiv</button>
+        <button data-val="all">全库</button>
+      </div>
+    </div>
+    <div class="seg-row">
+      <span class="mast-sub">语言显示</span>
+      <div class="seg" id="langSeg">
+        <button data-val="bi">中英对照</button>
+        <button data-val="zh">中文优先</button>
+        <button data-val="en">纯英文</button>
+      </div>
+    </div>
+    <div class="seg-row">
+      <span class="mast-sub">信息密度</span>
+      <div class="seg" id="densSeg">
+        <button data-val="compact">精简</button>
+        <button data-val="std">标准</button>
+        <button data-val="full">详读</button>
+      </div>
+    </div>
+    <div class="seg-row">
+      <span class="mast-sub">纸张主题</span>
+      <div class="seg" id="themeSeg">
+        <button data-val="paper">暖纸</button>
+        <button data-val="light">清雅</button>
+        <button data-val="dark">夜间</button>
+      </div>
+    </div>
+    <div class="seg-row">
+      <label style="font-size:0.84rem;display:flex;align-items:center;gap:6px;cursor:pointer">
+        <input type="checkbox" id="hideSkipped" checked> 自动隐藏已“跳过”条目
+      </label>
+      <a class="pill-btn" style="text-decoration:none" href="digest_latest.md" target="_blank">MD 简报</a>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Close-Reading Sheet -->
+<div class="sheet-mask hidden" id="detailSheet">
+  <div class="sheet" onclick="event.stopPropagation()" id="detailBody"></div>
 </div>
 
 <script>
-const state = { data: null, mode: 'star', q: '', journal: '' };
+const PREFS_KEY = 'journal_radar_prefs_v3';
+const MARKS_KEY = 'journal_radar_marks_v2';
+function loadJson(k, d) { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch { return d; } }
 
-function esc(s) {
-  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const defaultView = window.innerWidth < 900 ? 'deck' : 'deck';
+const prefs = Object.assign({ view: defaultView, lang: 'bi', dens: 'std', theme: 'paper', hideSkipped: true }, loadJson(PREFS_KEY, {}));
+const marks = loadJson(MARKS_KEY, { liked: {}, skipped: {} });
+const state = { data: null, mode: 'star', q: '', journal: '', activeIdx: 0, limit: 45, items: [] };
+let ioObserver = null;
+
+function savePrefs() { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); }
+function saveMarks() { localStorage.setItem(MARKS_KEY, JSON.stringify(marks)); }
+function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function hlNums(txt) {
+  return esc(txt).replace(/(\b\d+(?:\.\d+)?\s?(?:%|×|-fold|mg\/L|μg\/L|ug\/L|ng\/L|ppm|ppb|ppt|mW|μW|MHz|GHz|kHz|Hz|mV|ms)\b|\bLOD\b)/gi, '<span class="num">$1</span>');
 }
+function buzz(ms = 10) { try { navigator.vibrate?.(ms); } catch {} }
 
-function copyText(txt, btn) {
-  navigator.clipboard?.writeText(txt).then(() => {
-    const old = btn.textContent;
-    btn.textContent = '已复制';
-    setTimeout(() => btn.textContent = old, 1200);
-  });
-}
+function openSheet(id) { document.getElementById(id).classList.remove('hidden'); }
+function closeSheet(id) { document.getElementById(id).classList.add('hidden'); }
+document.getElementById('filterSheet').addEventListener('click', () => closeSheet('filterSheet'));
+document.getElementById('detailSheet').addEventListener('click', () => closeSheet('detailSheet'));
 
-function render() {
+function getFiltered() {
   const d = state.data;
-  if (!d) return;
-  const list = document.getElementById('listBox');
+  if (!d) return [];
   const q = state.q.trim().toLowerCase();
   const jSel = state.journal;
-
-  let items = [];
+  let arr = [];
   if (state.mode === 'news') {
-    items = d.news.map(n => ({ ...n, _kind: 'news' }));
+    arr = d.news.map(n => ({ ...n, _kind: 'news' }));
   } else {
-    items = d.articles.filter(a => {
+    arr = d.articles.filter(a => {
       if (state.mode === 'star' && !a.starred) return false;
       if (state.mode === 'env' && a.category !== 'env') return false;
+      if (state.mode === 'hw_ax' && a.category !== 'hardware' && a.category !== 'arxiv') return false;
       if (state.mode === 'hardware' && a.category !== 'hardware') return false;
-      if (state.mode === 'all' && a.filter_mode === 'keyword_filter' && !a.starred) return false;
+      if (state.mode === 'arxiv' && a.category !== 'arxiv') return false;
+      if (state.mode === 'liked' && !marks.liked[a.uid]) return false;
+      if (state.mode === 'all' && a.filter_mode === 'keyword_filter' && !a.starred && a.category !== 'arxiv') return false;
       return true;
     }).map(a => ({ ...a, _kind: 'article' }));
   }
-
-  items = items.filter(it => {
+  return arr.filter(it => {
+    if (prefs.hideSkipped && state.mode !== 'liked' && marks.skipped[it.uid]) return false;
     if (jSel && (it.journal_key || it.source_key) !== jSel) return false;
     if (!q) return true;
-    const hay = [it.title, it.abstract, it.summary, it.doi, it.authors, (it.matched_tags || []).join(' ')].join(' ').toLowerCase();
-    return hay.includes(q);
+    const z = it.zh || {};
+    return [it.title, z.title, it.abstract, z.problem, z.method, z.result, it.summary, it.title_zh, it.doi, it.authors, (it.matched_tags || []).join(' ')]
+      .join(' ').toLowerCase().includes(q);
   });
+}
 
+function toggleMark(kind, uid, evt) {
+  if (evt) evt.stopPropagation();
+  buzz(12);
+  if (kind === 'liked') {
+    if (marks.liked[uid]) delete marks.liked[uid];
+    else { marks.liked[uid] = Date.now(); delete marks.skipped[uid]; }
+  } else {
+    if (marks.skipped[uid]) delete marks.skipped[uid];
+    else { marks.skipped[uid] = Date.now(); delete marks.liked[uid]; }
+  }
+  saveMarks();
+  render(true);
+}
+
+function burstHeart(x, y) {
+  const el = document.createElement('div');
+  el.className = 'heart-burst';
+  el.textContent = '♥';
+  el.style.color = 'var(--seal)';
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 750);
+}
+
+function titleBlock(en, zh) {
+  if (prefs.lang === 'en' || !zh) return `<h2 class="headline-en solo">${esc(en)}</h2>`;
+  if (prefs.lang === 'zh') return `<h2 class="headline-zh">${esc(zh)}</h2>${prefs.dens === 'full' ? `<p class="headline-en">${esc(en)}</p>` : ''}`;
+  return `<h2 class="headline-zh">${esc(zh)}</h2><p class="headline-en">${esc(en)}</p>`;
+}
+
+function pmrHtml(it) {
+  const g = it.glance || {}, z = it.zh || {};
+  const blocks = [];
+  const add = (cls, lbl, enTxt, zhTxt) => {
+    if (!enTxt && !zhTxt) return;
+    let content = '';
+    if (prefs.lang === 'en' || !zhTxt) content = `<span class="pmr-zh">${hlNums(enTxt)}</span>`;
+    else if (prefs.lang === 'zh') content = `<span class="pmr-zh">${hlNums(zhTxt)}</span>`;
+    else content = `<span class="pmr-zh">${hlNums(zhTxt)}</span><span class="pmr-en">${hlNums(enTxt)}</span>`;
+    blocks.push(`<div class="pmr ${cls}"><span class="pmr-tag">${lbl}</span>${content}</div>`);
+  };
+  if (prefs.dens !== 'compact') add('p', '痛点 Problem', g.problem, z.problem);
+  add('m', '方法 Method', g.method, z.method);
+  if (prefs.dens !== 'compact') add('r', '结果 Result', g.result, z.result);
+  if (!blocks.length && (z.abstract || it.abstract)) {
+    add('m', '摘要', it.abstract ? it.abstract.slice(0, 320) + (it.abstract.length > 320 ? '…' : '') : '', z.abstract);
+  }
+  return blocks.join('');
+}
+
+function coloredAbstract(it) {
+  const g = it.glance || {}, z = it.zh || {}, sents = g.sents || [], roles = g.roles || {};
+  let en = '';
+  if (sents.length) {
+    en = sents.map((s, idx) => {
+      const c = roles.problem === idx ? 'sent-p' : (roles.method === idx ? 'sent-m' : (roles.result === idx ? 'sent-r' : ''));
+      return c ? `<span class="${c}">${hlNums(s)}</span>` : hlNums(s);
+    }).join(' ');
+  } else if (it.abstract) en = hlNums(it.abstract);
+  const zhIntro = [z.problem, z.method, z.result].filter(Boolean).join(' ') || z.abstract;
+  return (zhIntro ? `<div style="margin-bottom:8px;font-weight:600;color:var(--ink)">${hlNums(zhIntro)}</div>` : '') + (en ? `<div>${en}</div>` : '');
+}
+
+function openDetail(uid) {
+  const it = state.items.find(x => x.uid === uid);
+  if (!it) return;
+  const body = document.getElementById('detailBody');
+  if (it._kind === 'news') {
+    body.innerHTML = `
+      <div class="sheet-hd"><span class="sheet-title">${esc(it.source_name)}</span><button class="pill-btn" onclick="closeSheet('detailSheet')">关闭</button></div>
+      <h2 class="headline-zh">${esc(it.title_zh || it.title)}</h2>
+      ${it.title_zh ? `<p class="headline-en">${esc(it.title)}</p>` : ''}
+      <div class="abs-full">${esc(it.summary_zh || '')}${it.summary ? `<div style="margin-top:8px">${esc(it.summary)}</div>` : ''}</div>
+      <a class="pill-btn active" style="justify-content:center;text-decoration:none" href="${esc(it.link)}" target="_blank" rel="noopener">打开新闻原文 ↗</a>`;
+    openSheet('detailSheet');
+    return;
+  }
+  const url = it.doi && it.category !== 'arxiv' ? `https://doi.org/${encodeURIComponent(it.doi)}` : (it.url || '#');
+  const g = it.glance || {}, z = it.zh || {};
+  const extraLinks = [
+    it.oa_url ? `<a class="pill-btn" style="text-decoration:none" href="${esc(it.oa_url)}" target="_blank">PDF 原文</a>` : '',
+    g.html_url ? `<a class="pill-btn" style="text-decoration:none" href="${esc(g.html_url)}" target="_blank">arXiv HTML</a>` : '',
+    ...(g.code || []).map(u => `<a class="pill-btn" style="text-decoration:none" href="${esc(u)}" target="_blank">开源代码</a>`),
+    ...(g.project || []).map(u => `<a class="pill-btn" style="text-decoration:none" href="${esc(u)}" target="_blank">项目页</a>`),
+  ].join('');
+  body.innerHTML = `
+    <div class="sheet-hd"><span class="sheet-title">${esc(it.journal_short)} · ${esc(it.published_at)}</span><button class="pill-btn" onclick="closeSheet('detailSheet')">关闭</button></div>
+    ${titleBlock(it.title, z.title)}
+    <div class="byline" style="white-space:normal">${esc(it.authors || '未知作者')}${it.doi ? ` · DOI: ${esc(it.doi)}` : ''}</div>
+    <div class="abs-full">${coloredAbstract(it) || '暂无摘要，请直接打开原文。'}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <a class="pill-btn active" style="text-decoration:none" href="${esc(url)}" target="_blank" rel="noopener">打开出版商/原文 ↗</a>
+      ${it.doi ? `<button class="pill-btn" onclick='navigator.clipboard?.writeText(${JSON.stringify(it.doi)});this.textContent="已复制 DOI"'>复制 DOI</button>` : ''}
+      ${extraLinks}
+    </div>`;
+  openSheet('detailSheet');
+}
+
+function renderDeck(items) {
+  const visible = items.slice(0, state.limit);
+  const slides = visible.map((it, idx) => {
+    if (it._kind === 'news') {
+      return `
+        <section class="snap-slide" data-idx="${idx}">
+          <article class="snap-card">
+            <div class="card-body">
+              <div class="meta-row"><span class="seal news">${esc(it.source_name)}</span><span class="date-pos">${idx + 1}/${items.length} · ${esc(it.published_at.slice(0,10))}</span></div>
+              ${titleBlock(it.title, it.title_zh)}
+              <div class="pmr m"><span class="pmr-tag">前沿速览</span><span class="pmr-zh">${esc(it.summary_zh || it.summary || '点击下方打开原文查看')}</span>${it.summary_zh && it.summary ? `<span class="pmr-en">${esc(it.summary)}</span>` : ''}</div>
+            </div>
+            <div class="card-actions">
+              <button class="act-btn" onclick='openDetail(${JSON.stringify(it.uid)})'><span class="act-ic">📄</span>详读</button>
+              <a class="act-btn" href="${esc(it.link)}" target="_blank" rel="noopener"><span class="act-ic">↗</span>原文</a>
+              <span class="act-btn" style="opacity:.4"><span class="act-ic">📰</span>动态</span>
+              <span class="act-btn" style="opacity:.4"><span class="act-ic">↕</span>上滑换篇</span>
+            </div>
+          </article>
+        </section>`;
+    }
+    const catCls = it.category === 'hardware' ? 'hw' : (it.category === 'arxiv' ? 'arxiv' : (it.category === 'env' ? 'env' : ''));
+    const g = it.glance || {}, z = it.zh || {};
+    const url = it.doi && it.category !== 'arxiv' ? `https://doi.org/${encodeURIComponent(it.doi)}` : (it.url || '#');
+    const liked = !!marks.liked[it.uid], skipped = !!marks.skipped[it.uid];
+    const kinds = (g.kinds || []).map(k => `<span class="chip">${esc(k)}</span>`).join('');
+    return `
+      <section class="snap-slide" data-idx="${idx}" ondblclick='dblLike(event, ${JSON.stringify(it.uid)})'>
+        <article class="snap-card">
+          <div class="card-grid">
+            <div class="card-body">
+              ${g.name ? `<div class="kicker">${esc(g.name)}</div>` : ''}
+              <div class="meta-row">
+                <span class="seal ${catCls}">${esc(it.journal_short)}</span>
+                ${it.starred ? `<span class="chip star">★ ${it.score}</span>` : ''}
+                ${it.is_oa ? `<span class="chip oa">OA</span>` : ''}
+                ${kinds}
+                <span class="date-pos">${idx + 1}/${items.length} · ${esc((it.published_at || '').slice(0,10))}</span>
+              </div>
+              ${titleBlock(it.title, z.title)}
+              <div class="byline">${esc(it.authors || '')}</div>
+              <div class="pmr-stack">${pmrHtml(it)}</div>
+              ${it.matched_tags?.length ? `<div class="tags-line">命中：${esc(it.matched_tags.join(' · '))}</div>` : ''}
+              ${idx === 0 ? `<div class="swipe-cue">↑ 向上轻扫刷下一篇 · 双击卡片可收藏 ↑</div>` : ''}
+            </div>
+            <div class="card-col-right">
+              <div class="mast-sub" style="margin-bottom:8px;font-weight:700">完整摘要句法分色（痛点 / 方法 / 结果）</div>
+              <div class="abs-full">${coloredAbstract(it) || '暂无摘要，请点右下角打开原文。'}</div>
+            </div>
+          </div>
+          <div class="card-actions">
+            <button class="act-btn ${liked ? 'on-like' : ''}" onclick='toggleMark("liked", ${JSON.stringify(it.uid)}, event)'><span class="act-ic">${liked ? '♥' : '♡'}</span>${liked ? '已收藏' : '收藏'}</button>
+            <button class="act-btn ${skipped ? 'on-skip' : ''}" onclick='toggleMark("skipped", ${JSON.stringify(it.uid)}, event)'><span class="act-ic">✕</span>跳过</button>
+            <button class="act-btn" onclick='openDetail(${JSON.stringify(it.uid)})'><span class="act-ic">📄</span>详读</button>
+            <a class="act-btn" href="${esc(it.oa_url || url)}" target="_blank" rel="noopener"><span class="act-ic">↗</span>${it.oa_url ? 'PDF' : '原文'}</a>
+          </div>
+        </article>
+      </section>`;
+  }).join('');
+
+  const tailMore = items.length > visible.length
+    ? `<section class="snap-slide"><div class="empty-box"><p>已加载前 ${visible.length} / ${items.length} 篇</p><button class="pill-btn active" onclick="loadMore()">继续加载下一批 →</button></div></section>`
+    : '';
+  return `<div class="deck-viewport" id="deckViewport">${slides}${tailMore}</div>`;
+}
+
+function dblLike(e, uid) {
+  burstHeart(e.clientX, e.clientY);
+  if (!marks.liked[uid]) toggleMark('liked', uid);
+}
+
+function loadMore() {
+  state.limit += 45;
+  render(true);
+}
+
+function renderList(items) {
+  const visible = items.slice(0, state.limit);
+  const rows = visible.map(it => {
+    if (it._kind === 'news') {
+      return `
+        <article class="list-card">
+          <div class="meta-row"><span class="seal news">${esc(it.source_name)}</span><span class="date-pos">${esc(it.published_at)}</span></div>
+          ${titleBlock(it.title, it.title_zh)}
+          <div class="list-ops"><button class="btn-xs" onclick='openDetail(${JSON.stringify(it.uid)})'>摘要/详情</button><a class="btn-xs" href="${esc(it.link)}" target="_blank">原文 ↗</a></div>
+        </article>`;
+    }
+    const catCls = it.category === 'hardware' ? 'hw' : (it.category === 'arxiv' ? 'arxiv' : (it.category === 'env' ? 'env' : ''));
+    const z = it.zh || {};
+    const url = it.doi && it.category !== 'arxiv' ? `https://doi.org/${encodeURIComponent(it.doi)}` : (it.url || '#');
+    const liked = !!marks.liked[it.uid];
+    return `
+      <article class="list-card">
+        <div class="meta-row">
+          <span class="seal ${catCls}">${esc(it.journal_short)}</span>
+          ${it.starred ? `<span class="chip star">★ ${it.score}</span>` : ''}
+          ${it.is_oa ? `<span class="chip oa">OA</span>` : ''}
+          <span class="date-pos">${esc(it.published_at)}</span>
+        </div>
+        ${titleBlock(it.title, z.title)}
+        <div class="byline">${esc(it.authors || '')}</div>
+        <div class="pmr-stack">${pmrHtml(it)}</div>
+        <div class="list-ops">
+          <button class="btn-xs ${liked ? 'on' : ''}" onclick='toggleMark("liked", ${JSON.stringify(it.uid)}, event)'>${liked ? '♥ 已收藏' : '♡ 收藏'}</button>
+          <button class="btn-xs" onclick='toggleMark("skipped", ${JSON.stringify(it.uid)}, event)'>✕ 跳过</button>
+          <button class="btn-xs" onclick='openDetail(${JSON.stringify(it.uid)})'>详读全文</button>
+          <a class="btn-xs" href="${esc(it.oa_url || url)}" target="_blank">${it.oa_url ? 'PDF' : '原文'} ↗</a>
+        </div>
+      </article>`;
+  }).join('');
+  const moreBtn = items.length > visible.length ? `<div style="text-align:center;padding:12px"><button class="pill-btn active" onclick="loadMore()">加载更多 (${visible.length}/${items.length})</button></div>` : '';
+  return `<div class="list-wrap">${rows}${moreBtn}</div>`;
+}
+
+function updateMastCounter() {
+  const total = state.items.length;
+  const cur = total ? Math.min(state.activeIdx + 1, total) : 0;
+  document.getElementById('mastSub').textContent = prefs.view === 'deck' && total ? `${cur} / ${total} 篇` : `共 ${total} 篇`;
+}
+
+function render(keepScroll = false) {
+  document.body.dataset.theme = prefs.theme;
+  document.body.classList.toggle('deck-active', prefs.view === 'deck');
+  document.getElementById('viewBtn').textContent = prefs.view === 'deck' ? '📃 列表' : '📱 刷卡';
+
+  [['modeSeg', state.mode], ['langSeg', prefs.lang], ['densSeg', prefs.dens], ['themeSeg', prefs.theme]].forEach(([id, val]) => {
+    document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('active', b.dataset.val === val));
+  });
+  document.querySelectorAll('#tabbar .tb-item').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+
+  const vp = document.getElementById('deckViewport');
+  const prevScroll = keepScroll && vp ? vp.scrollTop : 0;
+
+  const items = getFiltered();
+  state.items = items;
+  const stage = document.getElementById('stage');
   if (!items.length) {
-    list.innerHTML = '<div class="empty">当前筛选条件下暂无条目，可切换「全部论文」或清空搜索词。</div>';
+    stage.innerHTML = `<div class="empty-box"><p>当前条件下暂无条目</p><button class="pill-btn active" onclick="openSheet('filterSheet')">调整筛选 / 频道</button></div>`;
+    updateMastCounter();
     return;
   }
 
-  list.innerHTML = items.map(it => {
-    if (it._kind === 'news') {
-      return `
-        <article class="item">
-          <div class="badges">
-            <span class="badge b-news">${esc(it.source_name)}</span>
-            ${it.score >= 3 ? '<span class="badge b-star">★ 高相关</span>' : ''}
-            <span class="date-tag">${esc((it.published_at || '').slice(0, 10))}</span>
-          </div>
-          <div class="title"><a href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.title)}</a></div>
-          ${it.matched_tags?.length ? `<div class="tags">命中词：${esc(it.matched_tags.join(', '))}</div>` : ''}
-          ${it.summary ? `<details><summary>展开新闻摘要</summary><div class="abs">${esc(it.summary)}</div></details>` : ''}
-        </article>`;
-    }
-    const catCls = it.category === 'hardware' ? 'b-hw' : (it.category === 'env' ? 'b-env' : 'b-gen');
-    const url = it.doi ? `https://doi.org/${encodeURIComponent(it.doi)}` : (it.url || '#');
-    const issueStr = [it.volume ? `Vol.${it.volume}` : '', it.issue ? `No.${it.issue}` : ''].filter(Boolean).join(' ');
-    return `
-      <article class="item">
-        <div class="badges">
-          <span class="badge ${catCls}">${esc(it.journal_short)}</span>
-          ${it.starred ? `<span class="badge b-star">★ 推荐 (${it.score})</span>` : ''}
-          ${it.is_oa ? `<span class="badge b-oa">OA 开放获取</span>` : ''}
-          ${issueStr ? `<span class="badge b-gen">${esc(issueStr)}</span>` : ''}
-          <span class="date-tag">${esc((it.published_at || '').slice(0, 10))}</span>
-        </div>
-        <div class="title"><a href="${esc(url)}" target="_blank" rel="noopener">${esc(it.title)}</a></div>
-        <div class="subline">
-          <span>${esc(it.authors || '未知作者')}</span>
-          ${it.doi ? `<span>DOI: ${esc(it.doi)}</span> <button class="btn-mini" onclick='copyText(${JSON.stringify(it.doi)}, this)'>复制 DOI</button>` : ''}
-          ${it.oa_url ? `<a class="btn-mini" style="text-decoration:none" href="${esc(it.oa_url)}" target="_blank" rel="noopener">OA 原文</a>` : ''}
-        </div>
-        ${it.matched_tags?.length ? `<div class="tags">命中方向词：${esc(it.matched_tags.join(', '))}</div>` : ''}
-        ${it.abstract ? `<details><summary>展开英文摘要</summary><div class="abs">${esc(it.abstract)}</div></details>` : ''}
-      </article>`;
-  }).join('');
+  stage.innerHTML = prefs.view === 'deck' ? renderDeck(items) : renderList(items);
+
+  if (prefs.view === 'deck') {
+    const newVp = document.getElementById('deckViewport');
+    if (keepScroll && prevScroll > 0) newVp.scrollTop = prevScroll;
+    if (ioObserver) ioObserver.disconnect();
+    ioObserver = new IntersectionObserver(entries => {
+      for (const en of entries) {
+        if (en.isIntersecting && en.intersectionRatio >= 0.6) {
+          const i = Number(en.target.dataset.idx);
+          if (!Number.isNaN(i) && i !== state.activeIdx) {
+            state.activeIdx = i;
+            updateMastCounter();
+            buzz(6);
+            if (i >= state.limit - 3 && state.limit < state.items.length) loadMore();
+          }
+        }
+      }
+    }, { root: newVp, threshold: 0.6 });
+    newVp.querySelectorAll('.snap-slide[data-idx]').forEach(el => ioObserver.observe(el));
+  }
+  updateMastCounter();
+}
+
+function stepDeckBy(delta) {
+  const vp = document.getElementById('deckViewport');
+  if (!vp) return;
+  const h = vp.clientHeight;
+  const target = Math.max(0, Math.min(state.items.length - 1, state.activeIdx + delta));
+  vp.scrollTo({ top: target * h, behavior: 'smooth' });
 }
 
 async function init() {
   const res = await fetch('data.json', { cache: 'no-store' });
   const d = await res.json();
   state.data = d;
-  document.getElementById('metaLine').textContent =
-    `最近抓取：${d.generated_at} ｜ 累计收录论文 ${d.stats.total_articles} 篇（推荐 ${d.stats.starred_articles} 篇）｜ 新闻 ${d.stats.total_news} 条`;
 
   const sel = document.getElementById('journalSelect');
   d.sources.forEach(s => {
@@ -261,16 +973,56 @@ async function init() {
     sel.appendChild(opt);
   });
 
-  document.getElementById('tabs').addEventListener('click', e => {
-    const btn = e.target.closest('.tab');
-    if (!btn) return;
-    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    state.mode = btn.dataset.mode;
+  document.getElementById('viewBtn').addEventListener('click', () => {
+    prefs.view = prefs.view === 'deck' ? 'list' : 'deck';
+    savePrefs();
+    state.activeIdx = 0;
     render();
   });
-  document.getElementById('searchBox').addEventListener('input', e => { state.q = e.target.value; render(); });
-  document.getElementById('journalSelect').addEventListener('change', e => { state.journal = e.target.value; render(); });
+  document.getElementById('filterBtn').addEventListener('click', () => openSheet('filterSheet'));
+  document.getElementById('tabbar').addEventListener('click', e => {
+    const b = e.target.closest('.tb-item');
+    if (!b) return;
+    state.mode = b.dataset.mode;
+    state.activeIdx = 0;
+    state.limit = 45;
+    render();
+  });
+  document.getElementById('modeSeg').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    state.mode = b.dataset.val;
+    state.activeIdx = 0;
+    state.limit = 45;
+    render();
+  });
+  [['langSeg', 'lang'], ['densSeg', 'dens'], ['themeSeg', 'theme']].forEach(([id, key]) => {
+    document.getElementById(id).addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      prefs[key] = b.dataset.val;
+      savePrefs();
+      render(true);
+    });
+  });
+  document.getElementById('hideSkipped').checked = !!prefs.hideSkipped;
+  document.getElementById('hideSkipped').addEventListener('change', e => {
+    prefs.hideSkipped = e.target.checked; savePrefs(); state.activeIdx = 0; render();
+  });
+  document.getElementById('searchBox').addEventListener('input', e => {
+    state.q = e.target.value; state.activeIdx = 0; render();
+  });
+  document.getElementById('journalSelect').addEventListener('change', e => {
+    state.journal = e.target.value; state.activeIdx = 0; render();
+  });
+
+  window.addEventListener('keydown', e => {
+    if (prefs.view !== 'deck') return;
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+    if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); stepDeckBy(1); }
+    if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); stepDeckBy(-1); }
+  });
+
   render();
 }
 init();
