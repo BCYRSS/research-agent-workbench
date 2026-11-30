@@ -6,7 +6,7 @@ description: 使用本地 DeepSeek Harness (dsh headless) 在只读模式下对�
 # DeepSeek Harness 交叉验证工作流
 
 ## 前置条件
-- 已配置 `%USERPROFILE%\.dsh\profiles\headless\cordis.patch.yml`（`provider: deepseek-official`、`model: deepseek-flash`、`reasoningEffort: max`），并在环境变量设置 `DEEPSEEK_API_KEY`（及按需设置 `DSH_CMD` / `DSH_WORK_DIR`）。
+- 已配置 `%USERPROFILE%\.dsh\profiles\headless\cordis.patch.yml`（`provider: deepseek-official`、`model: deepseek-flash`、`reasoningEffort: high`，默认开启 1M 上下文 `contextWindow: 1048576`），并在环境变量设置 `DEEPSEEK_API_KEY`（及按需设置 `DSH_CMD` / `DSH_WORK_DIR`）。
 - 助手脚本位于 `<TOOLS_DIR>\dsh-review\dsh_review.py`（建议将 DSH 默认工作区设在独立的 `<DSH_WORK_DIR>`，与主科研工作区隔离且防递归）。
 
 ## 执行步骤
@@ -19,13 +19,14 @@ description: 使用本地 DeepSeek Harness (dsh headless) 在只读模式下对�
 3. **二进制文件自动预处理（默认开启）**：
    - 传入 `.pdf`、`.png`/`.jpg`/`.jpeg`/`.bmp`/`.gif` 时，`dsh_review.py` 会自动调用本机 `doc2x` CLI 解析为含 LaTeX 公式和完整表格的 Markdown，并按 SHA-256 缓存在 `<session-dir>\outputs\.doc2x_cache\`（支持 `--reuse` 复用，不重复扣页数）；传 `--skip-doc2x` 可关闭。
    - 传入 `.docx`/`.pptx` 时默认直接用 `python-docx`/`python-pptx` 提取结构化文本与 PPT 备注；若内含大量公式截图或扫描表，可追加 `--office-via-doc2x` 先经本地 Office COM 转 PDF 再走 `doc2x` 解析。
-4. **调用助手脚本（流式监听 + 默认 600s 超时 + 分级结构输出）**：
+4. **调用助手脚本（流式监听 + 默认 1200s 超时 + 分级结构输出）**：
    ```powershell
    python "<TOOLS_DIR>\dsh-review\dsh_review.py" --session-dir "<WORKSPACE_DIR>\sessions\<当前会话文件夹>" --target "<待审文件绝对路径>" --prompt-file "<WORKSPACE_DIR>\sessions\<当前会话文件夹>\outputs\review_prompt.txt"
    ```
    - 常用参数：
      - `--dsh-session-id "<session-id>"`：接续同一轮 DSH 会话继续追问；
-     - `--timeout 600`：流式超时保护（秒，`0` 为不限），超时仍保留 `dsh_session_id` 便于接续；
+     - `--timeout 1200`：流式超时保护（秒，默认 `1200`，`0` 为不限），超时仍保留 `dsh_session_id` 便于接续；
+     - **受控联网（默认开启）**：严禁调用 `skill` 与乱翻无关文件，但允许对存疑 DOI/物性/仪器指标做**最多 4 轮**（每轮 ≤3 词）联网核查；若需极速纯本地离线审阅，可追加 `--no-search` 关闭联网；
      - `--out-name "<自定义文件名>.md"`：指定输出报告文件名；
      - `--raw-prompt`：跳过自动附加的只读初始化与三级分级前置说明。
 5. **交付与闭环处理**：

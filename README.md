@@ -18,15 +18,15 @@
    - 配合 MIT 开源的 **`paper-lookup`**（按需单目录安装，避免 Token 膨胀）直查 OpenAlex / Crossref / Europe PMC 等 18 个开放接口，核验真实 DOI 与英文高频词；
    - [`skills/lit-query-builder/`](./skills/lit-query-builder/SKILL.md) 输出符合 WoS / Scopus / ScienceDirect（`<= 8` 布尔符约束）/ CNKI 知网 / 万方语法的检索式及一键直达链接。
 3. **Zotero + ZotMoov + Obsidian + Google Drive 零冲突同步**  
-   Zotero 附件集中外挂纯 PDF 文件夹（配合 `baseAttachmentPath` 跨机相对路径）、Obsidian 研读报告精读定稿自动镜像同步、正则屏蔽网盘/插件同步冲突，无缝对接 Google Drive 与 NotebookLM。
+   Zotero 附件集中外挂纯 PDF 文件夹（配合 `baseAttachmentPath` 跨机相对路径）、Obsidian 5 类目录（`01_研读报告` ～ `05_工作流与系统手册`）自动归档纯净 `.md` 终稿（>3 节附原生 `[[#章节]]` 目录）、正则屏蔽网盘/插件同步冲突，无缝对接 Google Drive 与 NotebookLM。
 4. **双模型与可选云端三方只读交叉审稿（Antigravity ↔ DSH / 云端 Qoder）**  
-   - [`tools/dsh-review/dsh_review.py`](./tools/dsh-review/dsh_review.py)：主 AI 写完文献研读报告或初稿后，自动调用只读模式 DeepSeek 进行“二审挑刺”，按 **`[致命/必改]`、`[建议优化]`、`[存疑待核]`** 分级输出；
-   - [`tools/qoder-review/qoder_bridge.py`](./tools/qoder-review/qoder_bridge.py)：可选通过 SSH 调度云端 Qoder CN CLI，在隔离目录对非涉密素材进行异构三方盲审或云端纯 Python / 网页脚本开发（全参数支持环境变量覆盖）。
+   - [`tools/dsh-review/dsh_review.py`](./tools/dsh-review/dsh_review.py)：主 AI 写完文献研读报告或初稿后，自动调用只读模式 DeepSeek（`high` 推理 + 1M 上下文 + `1200s` 超时 + 最多 4 轮受控联网核查）进行“二审挑刺”，按 **`[致命/必改]`、`[建议优化]`、`[存疑待核]`** 分级输出；
+   - [`tools/qoder-review/qoder_bridge.py`](./tools/qoder-review/qoder_bridge.py)：可选通过 SSH 调度云端 Qoder CN CLI，在隔离目录对非涉密素材进行异构三方盲审（已放开只读 `WebSearch`/`WebFetch` 核查，支持多 `--target` 连带上传原文献/原数据）或云端纯 Python / 网页脚本开发（全参数支持环境变量覆盖）。
 5. **复杂科研 PDF 自动走 Doc2X 预解析 + 缓存复用**  
    英文双栏论文里的化学式、数学公式与跨页三线表交给 `doc2x` CLI 自动转成带 LaTeX 的 Markdown，并按 SHA-256 与 `--reuse` 缓存复用，避免重复消耗页数额度。
 6. **标准化精读 + 组会 PPT 去红线 + 科研流程图无头导出**  
    - [`templates/文献研读报告_标准模板.md`](./templates/文献研读报告_标准模板.md)：统一精读结构（〇 基本信息 ～ 十一 参考文献 + 附：个人笔记），适配机理/工程设备/方法综述三类论文；
-   - [`templates/ppt_helper.py`](./templates/ppt_helper.py)：自动清除 PowerPoint 红色拼写波浪线（`noProof="1"`）、AI 列表圆点（`• `）及原生页码重影；
+   - [`templates/ppt_helper.py`](./templates/ppt_helper.py)：自动清除 PowerPoint 红色拼写波浪线（`noProof="1"`）、AI 列表圆点（`• `）及原生页码重影（兼容多 placeholder 索引），并封装学术三线表与克隆母版页工具；
    - [`tools/drawio-helper/drawio_helper.py`](./tools/drawio-helper/drawio_helper.py)：驱动本地 Draw.io Desktop 无头导出高清 PNG（3 倍缩放）+ 裁边矢量 PDF + 内嵌源码 SVG，并强制视觉自检排版。
 7. **24/7 零 LLM Token 顶刊雷达 + NotebookLM 双语自动喂料**  
    - [`scripts/cloud-journal-tracker/`](./scripts/cloud-journal-tracker/README.md)：在低配云端 ECS 以纯 Python（RSS + Crossref + OpenAlex/Europe PMC）定时抓取期刊目录与摘要，0 LLM Token 消耗，输出随机 Token 保护的静态网页与月度 `.md` 归档；
@@ -50,7 +50,7 @@
 │   └── dsh/
 │       └── AGENTS.md                      # 辅助智能体（DeepSeek Harness）独立规范模板
 ├── configs/
-│   └── dsh/                               # DSH desktop / headless 配置文件（deepseek-flash max，无密钥）
+│   └── dsh/                               # DSH desktop / headless 配置文件（deepseek-flash high + 1M，无密钥）
 ├── skills/                                # 原创科研工作流技能包（其余第三方技能请从原项目按需接入）
 │   ├── lit-query-builder/                 # 多库（WoS/Scopus/ScienceDirect/知网/万方）规范检索式构建
 │   ├── lit-study-self/                    # 文献精读-自读版（套用标准模板 + 同步纯净报告至 Obsidian）

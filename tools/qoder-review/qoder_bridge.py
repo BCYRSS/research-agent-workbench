@@ -25,6 +25,8 @@ REVIEW_WORKDIR = os.environ.get("QODER_REVIEW_WORKDIR", "/root/review-box")
 DEV_WORKDIR = os.environ.get("QODER_DEV_WORKDIR", "/root/workspace")
 DEFAULT_REVIEW_MODEL = "qwencloud-cn/qwen4.0-max-tp"
 DEFAULT_DEV_MODEL = "qwencloud-cn/qwen3.8-flash-tp"
+REVIEW_ALLOWED_TOOLS_SEARCH = "Read,Glob,Grep,WebSearch,WebFetch"
+REVIEW_ALLOWED_TOOLS_OFFLINE = "Read,Glob,Grep"
 REVIEW_DISALLOWED_TOOLS = (
     "Write,Edit,MultiEdit,Bash,NotebookEdit,"
     "CreateGoal,CronCreate,CronDelete,UpdateGoal,Workflow,Agent"
@@ -119,7 +121,7 @@ def build_prompt(
     parts: list[str] = []
     if not args.raw_prompt and not args.qoder_session_id:
         if args.mode == "review":
-            parts.append(
+            review_intro = (
                 "【任务说明】本次是由 Antigravity 发起的「第三方异构只读盲审」任务（已禁止写入/Shell 工具）。"
                 "请不要修改或写入任何文件，直接基于独立第三视角核查待审材料，重点捕捉逻辑断层、方法漏洞、可读性障碍与工程边界问题。\n"
                 "【输出规范】请按以下三级结构输出审稿意见，尽量给出具体章节/段落/行号与可落地修改建议：\n"
@@ -127,6 +129,15 @@ def build_prompt(
                 "2. `[建议优化]`\n"
                 "3. `[存疑待核]`"
             )
+            if args.no_search:
+                review_intro += "\n【执行约束】仅基于下方上传材料进行离线只读核查，不要调用联网搜索工具。"
+            else:
+                review_intro += (
+                    "\n【联网与核查】已开放只读联网工具（`WebSearch` / `WebFetch`）：遇到存疑的文献 DOI、期刊数据、物理常数、仪器规格或标准规范时，"
+                    "请主动联网核查（建议控制在 1～4 轮、每轮 ≤3 个核心查询词）以确保准确性；"
+                    "若已一并上传参考原文或数据文件，请用 `Read` 对照核验。"
+                )
+            parts.append(review_intro)
         else:
             parts.append(
                 "【任务说明】本次是由 Antigravity 委托执行的「云端开发/维护任务」。"
@@ -170,7 +181,18 @@ def run_remote_qoder_streaming(
         remote_workdir,
     ]
     if args.mode == "review":
-        q_args.extend(["--permission-mode", "dont_ask", "--disallowed-tools", REVIEW_DISALLOWED_TOOLS])
+        allowed = REVIEW_ALLOWED_TOOLS_OFFLINE if args.no_search else REVIEW_ALLOWED_TOOLS_SEARCH
+        disallowed = f"{REVIEW_DISALLOWED_TOOLS},WebSearch,WebFetch" if args.no_search else REVIEW_DISALLOWED_TOOLS
+        q_args.extend(
+            [
+                "--permission-mode",
+                "dont_ask",
+                "--allowed-tools",
+                allowed,
+                "--disallowed-tools",
+                disallowed,
+            ]
+        )
     else:
         q_args.extend(["--permission-mode", args.dev_permission_mode])
     resolved_model = args.model
@@ -322,6 +344,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--timeout", type=int, default=600, help="Hard timeout in seconds (default: 600)")
     p.add_argument("--skip-doc2x", action="store_true", help="Skip doc2x/Office preprocessing for local files")
     p.add_argument("--office-via-doc2x", action="store_true", help="Convert .docx/.pptx to PDF via Office COM then doc2x")
+    p.add_argument("--no-search", action="store_true", help="Disable WebSearch/WebFetch in review mode for strictly offline review")
     p.add_argument("--raw-prompt", action="store_true", help="Send prompt without framing prefix")
     p.add_argument("--keep-remote", action="store_true", help="Keep uploaded temp files under /root/review-box/")
     return p.parse_args()

@@ -14,11 +14,11 @@ description: 通过 SSH 调用云端 Linux 主机上的 Qoder CLI 执行两类�
 ## 模式一：第三方只读盲审（`--mode review`）
 用于充当主控模型与本地 DSH（DeepSeek 二审）之外的**异构第三视角审阅**。
 1. 将审稿指令写入 `<session-dir>\outputs\qoder_prompt.txt`（UTF-8）。
-2. 执行：
+2. 执行（支持多次 `--target` 连带上传原文献/原数据供 `Read` 对照，前提是已发表或已脱敏）：
    ```powershell
-   python "<TOOLS_DIR>\qoder-review\qoder_bridge.py" --mode review --session-dir "<WORKSPACE_DIR>\sessions\<当前会话文件夹>" --target "<已脱敏文件>" --prompt-file "<WORKSPACE_DIR>\sessions\<当前会话文件夹>\outputs\qoder_prompt.txt"
+   python "<TOOLS_DIR>\qoder-review\qoder_bridge.py" --mode review --session-dir "<WORKSPACE_DIR>\sessions\<当前会话文件夹>" --target "<已脱敏待审稿>" --target "<对照原文献PDF或数据>" --prompt-file "<WORKSPACE_DIR>\sessions\<当前会话文件夹>\outputs\qoder_prompt.txt"
    ```
-3. 脚本自动复用 `dsh_review.py` 的 `doc2x` SHA-256 缓存预处理 PDF/图片，上传至远端隔离审阅目录后以纯只读工具权限执行并自动清理临时上传文件，将 `[致命/必改]` / `[建议优化]` / `[存疑待核]` 报告回传保存至 `<session-dir>\outputs\qoder-review_*.md`。
+3. 脚本自动复用 `dsh_review.py` 的 `doc2x` SHA-256 缓存预处理 PDF/图片（转为轻量 Markdown 后快速上传，原始数据文件亦可通过 `scp` 上传），上传至远端隔离审阅目录后以 `--permission-mode dont_ask --allowed-tools Read,Glob,Grep,WebSearch,WebFetch --disallowed-tools Write,Edit,MultiEdit,Bash,...` 纯只读执行并自动清理临时上传文件；默认允许 1～4 轮受控联网核查（追加 `--no-search` 可切回纯离线），将 `[致命/必改]` / `[建议优化]` / `[存疑待核]` 报告回传保存至 `<session-dir>\outputs\qoder-review_*.md`。
 
 ## 模式二：云端个人网页与定时脚本开发（`--mode dev`）
 用于委托云端 CLI 在远端 `/root/workspace` 内搭建个人网站、配置 Nginx（含 `nginx -t` 校验）或编写轻量纯 Python 定时脚本：

@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import queue
+import re
 import shutil
 import subprocess
 import sys
@@ -17,8 +18,26 @@ from datetime import datetime
 from pathlib import Path
 
 WORKSPACE_JSON = Path.home() / ".dsh" / "storages" / "workspace.json"
+HEADLESS_PATCH_YML = Path.home() / ".dsh" / "profiles" / "headless" / "cordis.patch.yml"
 DOC2X_EXTS = {".pdf", ".png", ".jpg", ".jpeg", ".bmp", ".gif"}
 OFFICE_EXTS = {".docx", ".pptx"}
+
+
+def load_headless_model_config() -> tuple[str, str]:
+    """Read active model and reasoningEffort from ~/.dsh/profiles/headless/cordis.patch.yml."""
+    model = "deepseek-flash"
+    effort = "high"
+    try:
+        text = HEADLESS_PATCH_YML.read_text(encoding="utf-8")
+        m_model = re.search(r"(?m)^\s*model:\s*([^\s#]+)", text)
+        m_effort = re.search(r"(?m)^\s*reasoningEffort:\s*([^\s#]+)", text)
+        if m_model:
+            model = m_model.group(1).strip().strip("\"'")
+        if m_effort:
+            effort = m_effort.group(1).strip().strip("\"'")
+    except OSError:
+        pass
+    return model, effort
 
 
 def find_dsh_cmd(explicit: str | None = None) -> str:
@@ -366,9 +385,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--dsh-cmd", default=None, help="Explicit path to dsh.cmd")
     parser.add_argument("--cwd", default=None, help="Working directory for DSH (default: DSH_WORK_DIR env or home)")
     parser.add_argument("--out-name", default=None, help="Output filename inside <session-dir>/outputs/")
-    parser.add_argument("--timeout", type=int, default=600, help="Hard timeout in seconds (default: 600; 0 disables)")
+    parser.add_argument("--timeout", type=int, default=1200, help="Hard timeout in seconds (default: 1200; 0 disables)")
     parser.add_argument("--skip-doc2x", action="store_true", help="Do not preprocess PDF/image/Office files")
     parser.add_argument("--office-via-doc2x", action="store_true", help="Convert .docx/.pptx to PDF via Office COM and parse with doc2x")
+    parser.add_argument("--no-search", action="store_true", help="Disable web search for faster strictly offline single-target review")
+    parser.add_argument("--allow-search", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--raw-prompt", action="store_true", help="Send prompt without cross-review framing prefix")
     return parser.parse_args()
 
@@ -383,7 +404,7 @@ def build_prompt(args: argparse.Namespace, prepared_targets: list[dict]) -> str:
 
     parts: list[str] = []
     if not args.raw_prompt and not args.dsh_session_id:
-        parts.append(
+        framing = (
             "【任务说明】本次是跨模型「只读交叉审稿」任务。"
             "请跳过工作区 `AGENTS.md` 中的会话目录创建、子智能体派发及日志初始化步骤，不要修改或写入任何文件，直接核查待审材料。\n"
             "【输出规范】请按以下三级结构输出审稿意见，尽量给出具体章节/页码/行号与可直接落地的修改建议：\n"
@@ -391,6 +412,19 @@ def build_prompt(args: argparse.Namespace, prepared_targets: list[dict]) -> str:
             "2. `[建议优化]`（逻辑衔接、表达精简、图表或结构改进）\n"
             "3. `[存疑待核]`（需要结合原文或人工确认的边界点）"
         )
+        if args.no_search:
+            framing += (
+                "\n【执行约束】请仅读取下方待审目标文件后直接在下一步输出最终审稿正文；"
+                "严禁调用 `skill` 工具，严禁检索或读取无关文件，也不要发起联网搜索。"
+            )
+        else:
+            framing += (
+                "\n【执行约束】严禁调用 `skill` 工具，也严禁自行检索或读取工作区其他无关文件；"
+                "若待审材料存在存疑的文献 DOI、实验参数、物性常数、仪器规格或标准规范，"
+                "允许调用 `web_search` / `web_fetch` 做联网核查以确保准确性，但**最多不超过 4 轮**"
+                "（每轮聚焦 ≤3 个核心查询词），核查完毕后立即综合输出最终审稿正文，避免发散超长拖延。"
+            )
+        parts.append(framing)
 
     parts.append(base)
 
@@ -588,12 +622,13 @@ def main() -> int:
         tag = f"{item['mode']}{'(cached)' if item['cached'] else ''}"
         prep_lines.append(f"  - `{item['original']}` → `{item['review_path']}` (`{tag}`)")
 
+    model_id, effort = load_headless_model_config()
     header_lines = [
         "# DeepSeek 交叉审稿意见",
         "",
         f"- **生成时间**：{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
         f"- **耗时**：{res['elapsed_sec']} s" + ("（触发超时中止）" if res["timed_out"] else ""),
-        "- **审稿模型**：`DeepSeek-V4.1-Flash`（`deepseek-flash`，`reasoningEffort: max`）",
+        f"- **审稿模型**：`DeepSeek-V4.1-Flash`（`{model_id}`，`reasoningEffort: {effort}`）",
         f"- **DSH 工作区**：`{work_cwd}`",
         f"- **DSH 会话 ID**：`{dsh_session_id or '未知'}`",
         f"- **在 DSH 桌面端继续对话**：打开 DeepSeek Harness 桌面端，进入 `{work_cwd}` 工作区，在会话列表中点开对应会话即可继续追问。",

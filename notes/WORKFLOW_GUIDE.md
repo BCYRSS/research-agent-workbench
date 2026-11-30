@@ -33,9 +33,9 @@
 推荐本地单一事实源结构：
 
 - `<ZOTERO_PDF_DIR>`（如 `D:\ResearchLibrary\Zotero_PDFs`）：通过 Zotero 插件 **ZotMoov** 将所有新入库附件自动转为**链接附件**并平铺或按年规则存放在统一纯 PDF 目录下；同步在 Zotero 高级设置里配置 `baseAttachmentPath` 为上层 `<LIB_ROOT>`，实现跨机相对路径打开。
-- `<OBSIDIAN_VAULT>`（如 `D:\ResearchLibrary\Notes`）：存放文献研读报告（`<OBSIDIAN_VAULT>\研读报告\`）与实验笔记。
+- `<OBSIDIAN_VAULT>`（如 `D:\ResearchLibrary\Notes\Workbench`）：按内容 5 类分目录存放纯净 `.md` 终稿——`01_研读报告\`、`02_深度调研与综述\`、`03_长期课题与开题\`（仅长期主线课题建子夹）、`04_汇报演讲与课程文稿\`、`05_工作流与系统手册\`；>3 节中长篇顶部附 `## 目录`（`[[#章节]]` 原生锚点，禁用 `[TOC]`）。
   - **多端防冲突关键技巧**：若同时启用手机/桌面云同步插件（如 `sync-vault-ce`）和桌面网盘（如 Google Drive / OneDrive），务必在第三方同步插件的 `ignorePattern` 中用正则屏蔽网盘临时/冲突文件及 Obsidian 工作区缓存（如 `(^|/)\.(obsidian|trash|git)/|conflicted|\(\d+\)\.`），并将旧冲突副本移出仓库。
-- **云端同步**：将 `<ZOTERO_PDF_DIR>`、`<OBSIDIAN_VAULT>\研读报告` 和 `<WORKSPACE_DIR>\shared` 接入 Google Drive 桌面版镜像同步（NotebookLM 可直接挂接 Drive 中的 Google 文档与 PDF）。
+- **云端同步**：将 `<ZOTERO_PDF_DIR>`、`<OBSIDIAN_VAULT>` 和 `<WORKSPACE_DIR>\shared` 接入 Google Drive 桌面版镜像同步（NotebookLM 可直接挂接 Drive 中的 Google 文档与 PDF）。
 
 ### 阶段 3：标准化文献精读、组会汇报与科研制图
 
@@ -49,8 +49,8 @@
 
 ### 阶段 4：本地与云端异构多模型交叉审稿
 
-1. **DSH 本地只读交叉审稿**（`dsh-cross-review` + `tools/dsh-review/dsh_review.py`）：由 DeepSeek 在独立只读目录对报告、方案、代码或 PDF（先走 `doc2x` 解析缓存）挑刺，保留会话 ID 供二次追问。
-2. **可选云端第三视角盲审**（`qoder-cross-review` + `tools/qoder-review/qoder_bridge.py`）：通过 SSH 调度云端 Qoder CN CLI，在隔离目录 `/root/review-box` 对脱敏后的非涉密/已公开素材跑异构盲审；也可在 `/root/workspace` 委托编写纯 Python/网页脚本。**严禁上传未发表原始实验数据或保密材料。**
+1. **DSH 本地只读交叉审稿**（`dsh-cross-review` + `tools/dsh-review/dsh_review.py`）：由 DeepSeek（`high` 思考 + 1M 上下文 + 默认 `1200s` 超时）在独立只读目录对报告、方案、代码或 PDF（先走 `doc2x` 解析缓存）挑刺，默认允许最多 4 轮受控联网核查（`--no-search` 可关网），并保留会话 ID 供二次追问。
+2. **可选云端第三视角盲审**（`qoder-cross-review` + `tools/qoder-review/qoder_bridge.py`）：通过 SSH 调度云端 Qoder CN CLI，在隔离目录 `/root/review-box` 对脱敏后的非涉密/已公开素材跑异构盲审（默认放开 `WebSearch`/`WebFetch` 1～4 轮受控核查，支持多 `--target` 连带上传原文献/数据供 `Read` 对照）；也可在 `/root/workspace` 委托编写纯 Python/网页脚本。**严禁上传未发表原始实验数据或保密材料。**
 
 ### 阶段 5：零 Token 每日顶刊雷达与 NotebookLM 自动喂料
 

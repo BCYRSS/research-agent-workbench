@@ -59,7 +59,7 @@ Fork 并克隆本仓库后，按下面路径对应还原即可（`AntigravityPro
 | `rules/atv/session-log.md` | `<WORKSPACE_DIR>\logs\session-log.md` | 会话产出台账模板 |
 | `rules/dsh/AGENTS.md` | `<DSH_WORK_DIR>\AGENTS.md` | DSH 独立工作区规范 |
 | `configs/dsh/desktop/*` | `%USERPROFILE%\.dsh\profiles\desktop\` | DSH 桌面端配置补丁 |
-| `configs/dsh/headless/*` | `%USERPROFILE%\.dsh\profiles\headless\` | DSH 无头审稿模型配置（`deepseek-flash` max） |
+| `configs/dsh/headless/*` | `%USERPROFILE%\.dsh\profiles\headless\` | DSH 无头审稿模型配置（`deepseek-flash` `high` + 1M 上下文） |
 | `skills/*` | `%USERPROFILE%\.gemini\config\skills\` | 定制与精简版 Skills（`lit-query-builder`、`lit-study-self`、`lit-report-ppt`、`dsh-cross-review`、`qoder-cross-review`、`drawio-diagram`） |
 | `templates/ppt_helper.py` | `<WORKSPACE_DIR>\shared\templates\ppt_helper.py` | PPT 去红线工具（需自备 `.pptx` 母版） |
 | `templates/文献研读报告_标准模板.md` | `<WORKSPACE_DIR>\shared\templates\文献研读报告_标准模板.md` | 统一文献精读 Markdown 模板（`〇～十一 + 附`） |
