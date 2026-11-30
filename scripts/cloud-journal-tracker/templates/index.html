@@ -2,647 +2,635 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="robots" content="noindex, nofollow">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="theme-color" content="#F3EEE4">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#F3EEE4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#15130F" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="manifest.webmanifest">
-  <title>科研文献雷达 · PaperScroll</title>
+  <title>PaperRadar · 科研文献雷达</title>
   <style>
+    /* Adapted from yanggoumao2/paperscroll (MIT License) */
     :root {
       --paper: #F3EEE4;
       --paper-2: #EAE3D6;
-      --card: #FFFDF8;
+      --paper-3: #E1D8C8;
+      --plate: #FFFDF8;
       --ink: #1C1A16;
       --ink-2: #47423A;
-      --muted: #7C7467;
-      --rule: #D6CCBA;
-      --accent: #0F6B3E;
-      --accent-soft: rgba(15, 107, 62, 0.11);
-      --seal: #C23B22;
-      --seal-soft: rgba(194, 59, 34, 0.10);
-      --hw: #1D4ED8;
-      --hw-soft: rgba(29, 78, 216, 0.10);
-      --arxiv: #0E7490;
-      --arxiv-soft: rgba(14, 116, 144, 0.11);
+      --muted: #857D70;
+      --rule: #D3C9B7;
+      --red: #C23B22;
+      --red-soft: rgba(194, 59, 34, 0.10);
       --ochre: #A8761A;
       --ochre-soft: rgba(168, 118, 26, 0.13);
-      --news: #7C3AED;
-      --news-soft: rgba(124, 58, 237, 0.10);
-      --prob-bg: rgba(194, 59, 34, 0.08);
-      --prob-bd: #C23B22;
-      --meth-bg: rgba(15, 107, 62, 0.08);
-      --meth-bd: #0F6B3E;
-      --res-bg: rgba(29, 78, 216, 0.08);
-      --res-bd: #1D4ED8;
+      --green: #0F6B3E;
+      --green-soft: rgba(15, 107, 62, 0.11);
+      --blue: #1D4ED8;
+      --blue-soft: rgba(29, 78, 216, 0.10);
+      --cyan: #0E7490;
+      --cyan-soft: rgba(14, 116, 144, 0.10);
+      --shadow: 0 1px 0 rgba(28,26,22,.04), 0 10px 30px -12px rgba(60,40,10,.22);
+      --fs: 15.5px;
+      --serif: "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "HarmonyOS Sans SC", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+      --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      --tabbar: 56px;
+      --mast: 48px;
       --safe-t: env(safe-area-inset-top, 0px);
       --safe-b: env(safe-area-inset-bottom, 0px);
-      --mast-h: 48px;
-      --tabbar-h: 54px;
+      --ease: cubic-bezier(.2, .8, .2, 1);
     }
-    body[data-theme="light"] {
-      --paper: #F6F8F7;
-      --paper-2: #EBF0ED;
-      --card: #FFFFFF;
-      --ink: #1B2420;
-      --ink-2: #3A4640;
-      --muted: #5C6B64;
-      --rule: #DCE3DF;
+    :root[data-theme="light"] {
+      --paper: #F6F8F7; --paper-2: #EBF0ED; --paper-3: #E0E7E3; --plate: #FFFFFF;
+      --ink: #1B2420; --ink-2: #3A4640; --muted: #5C6B64; --rule: #D5DFD9;
     }
-    body[data-theme="dark"] {
-      --paper: #12110E;
-      --paper-2: #1C1A15;
-      --card: #191814;
-      --ink: #EFE8DA;
-      --ink-2: #CFC6B5;
-      --muted: #8E8677;
-      --rule: #342F28;
-      --accent: #34D399;
-      --accent-soft: rgba(52, 211, 153, 0.14);
-      --seal: #F06A50;
-      --seal-soft: rgba(240, 106, 80, 0.16);
-      --hw: #60A5FA;
-      --hw-soft: rgba(96, 165, 250, 0.15);
-      --arxiv: #22D3EE;
-      --arxiv-soft: rgba(34, 211, 238, 0.15);
-      --ochre: #FBBF24;
-      --ochre-soft: rgba(251, 191, 36, 0.15);
-      --prob-bg: rgba(240, 106, 80, 0.13);
-      --prob-bd: #F06A50;
-      --meth-bg: rgba(52, 211, 153, 0.12);
-      --meth-bd: #34D399;
-      --res-bg: rgba(96, 165, 250, 0.13);
-      --res-bd: #60A5FA;
+    :root[data-theme="night"] {
+      --paper: #15130F; --paper-2: #1E1B16; --paper-3: #29251E; --plate: #221E18;
+      --ink: #EFE8DA; --ink-2: #CFC6B5; --muted: #8E8677; --rule: #36302A;
+      --red: #E2573C; --red-soft: rgba(226, 87, 60, .16);
+      --ochre: #D9A441; --ochre-soft: rgba(217,164,65,.16);
+      --green: #34D399; --green-soft: rgba(52,211,153,.14);
+      --blue: #60A5FA; --blue-soft: rgba(96,165,250,.15);
+      --cyan: #22D3EE; --cyan-soft: rgba(34,211,238,.15);
+      --shadow: 0 1px 0 rgba(0,0,0,.35), 0 18px 40px -18px rgba(0,0,0,.85);
     }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="paper"]):not([data-theme="light"]) {
+        --paper: #15130F; --paper-2: #1E1B16; --paper-3: #29251E; --plate: #221E18;
+        --ink: #EFE8DA; --ink-2: #CFC6B5; --muted: #8E8677; --rule: #36302A;
+        --red: #E2573C; --red-soft: rgba(226, 87, 60, .16);
+        --ochre: #D9A441; --ochre-soft: rgba(217,164,65,.16);
+        --green: #34D399; --green-soft: rgba(52,211,153,.14);
+        --blue: #60A5FA; --blue-soft: rgba(96,165,250,.15);
+        --cyan: #22D3EE; --cyan-soft: rgba(34,211,238,.15);
+      }
+    }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0;
-      padding: 0;
+      height: 100%;
+      overflow: hidden;
       background: var(--paper);
       color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
-      line-height: 1.52;
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
     }
-    body.deck-active {
-      height: 100dvh;
-      height: 100vh;
-      overflow: hidden;
+    /* Subtle tactile newsprint grain (pure CSS SVG data URI, zero network requests) */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
-    @supports (height: 100dvh) {
-      body.deck-active { height: 100dvh; }
-    }
+    button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+    .hidden { display: none !important; }
 
-    /* ===== Compact Top Masthead ===== */
-    .mast {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      height: calc(var(--mast-h) + var(--safe-t));
-      padding: var(--safe-t) 12px 0;
-      background: var(--paper);
-      border-bottom: 1.5px solid var(--ink);
+    #app { position: fixed; inset: 0; }
+    .view {
+      position: absolute;
+      inset: 0 0 calc(var(--tabbar) + var(--safe-b)) 0;
+      display: none;
+      overflow-y: auto;
+    }
+    .view.active { display: block; }
+    #view-feed.deck-mode { overflow: hidden; }
+
+    /* ===== Masthead ===== */
+    .masthead {
+      position: absolute;
+      z-index: 15;
+      top: 0; left: 0; right: 0;
+      height: calc(var(--mast) + var(--safe-t));
+      padding: var(--safe-t) 14px 0 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      background: linear-gradient(var(--paper) 78%, transparent);
+      pointer-events: none;
     }
-    .mast-brand {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-      min-width: 0;
-    }
-    .mast-title {
-      font-weight: 800;
-      font-size: 1.02rem;
-      letter-spacing: 0.01em;
-      white-space: nowrap;
-    }
-    .mast-sub {
-      font-size: 0.74rem;
-      color: var(--muted);
-      font-family: ui-monospace, Consolas, monospace;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .mast-btns {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex: none;
-    }
-    .pill-btn {
+    .masthead > * { pointer-events: auto; }
+    .mast-title { font-family: var(--serif); font-size: 21px; letter-spacing: -0.015em; line-height: 1; display: flex; align-items: baseline; gap: 7px; }
+    .mast-p { font-weight: 700; }
+    .mast-s { font-style: italic; font-weight: 400; color: var(--red); }
+    .mast-right { display: flex; align-items: center; gap: 6px; }
+    .read-count { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: 0.02em; }
+    .read-count b { color: var(--ink); font-weight: 600; }
+    .pill-mini {
       border: 1px solid var(--rule);
-      background: var(--card);
-      color: var(--ink);
-      border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 0.78rem;
+      background: var(--plate);
+      color: var(--ink-2);
+      padding: 3px 10px;
+      border-radius: 3px;
+      font-size: 11.5px;
       font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
+      box-shadow: 0 1px 0 rgba(28, 26, 22, 0.04);
     }
-    .pill-btn.active {
-      background: var(--ink);
-      color: var(--paper);
-      border-color: var(--ink);
-    }
+    .pill-mini.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 
-    /* ===== Mobile & Desktop Vertical Scroll-Snap Deck ===== */
-    .deck-viewport {
-      height: calc(100dvh - var(--mast-h) - var(--tabbar-h) - var(--safe-t) - var(--safe-b));
-      overflow-y: auto;
+    /* ===== PaperScroll Feed (Scroll-Snap + Exact Flexbox Lock) ===== */
+    .feed {
+      height: 100%;
+      overflow-y: scroll;
       scroll-snap-type: y mandatory;
       overscroll-behavior-y: contain;
-      -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
     }
-    .deck-viewport::-webkit-scrollbar { display: none; }
+    .feed::-webkit-scrollbar { display: none; }
 
-    .snap-slide {
+    .card {
+      position: relative;
       height: 100%;
-      width: 100%;
       scroll-snap-align: start;
       scroll-snap-stop: always;
-      padding: 10px 12px 10px;
-      display: flex;
-      justify-content: center;
-    }
-    .snap-card {
-      position: relative;
-      width: 100%;
-      max-width: 980px;
-      height: 100%;
-      background: var(--card);
-      border: 1px solid var(--rule);
-      border-radius: 16px;
-      box-shadow: 0 8px 24px -12px rgba(28, 26, 22, 0.2);
-      padding: 14px 16px 8px;
+      overflow: hidden;
+      padding: calc(var(--mast) + var(--safe-t) + 2px) 18px 6px;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
     }
+    .card + .card { border-top: 1px solid var(--rule); }
+
     .card-body {
       flex: 1 1 auto;
       min-height: 0;
-      overflow-y: auto;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      padding-right: 2px;
-      scrollbar-width: none;
-    }
-    .card-body::-webkit-scrollbar { display: none; }
-
-    /* Desktop wide spread inside snap-card */
-    @media (min-width: 880px) {
-      .snap-slide { padding: 18px 24px; }
-      .snap-card { padding: 22px 26px 12px; }
-      .card-grid {
-        display: grid;
-        grid-template-columns: 1.08fr 0.92fr;
-        gap: 22px;
-        height: 100%;
-      }
-      .card-col-right {
-        border-left: 1px dashed var(--rule);
-        padding-left: 20px;
-        overflow-y: auto;
-      }
-    }
-    @media (max-width: 879px) {
-      .card-col-right { display: none; }
-      .snap-card .headline-zh { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-      .snap-card .headline-en { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-      .snap-card .pmr-zh { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-      .snap-card .pmr-en { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-      .snap-card .card-body { overflow: hidden; }
+      gap: 9px;
     }
 
-    /* Rubber stamp venue seal */
-    .seal {
-      display: inline-flex;
+    .folio {
+      flex: none;
+      display: flex;
       align-items: center;
-      gap: 4px;
-      font-family: ui-monospace, Consolas, monospace;
-      font-weight: 700;
-      font-size: 0.72rem;
-      letter-spacing: 0.04em;
-      color: var(--seal);
-      border: 1.5px solid var(--seal);
-      background: var(--seal-soft);
-      padding: 2px 7px;
-      border-radius: 4px;
-      transform: rotate(-1.5deg);
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      padding-bottom: 7px;
+      border-bottom: 1.5px solid var(--ink);
     }
-    .seal.env { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
-    .seal.hw { color: var(--hw); border-color: var(--hw); background: var(--hw-soft); }
-    .seal.arxiv { color: var(--arxiv); border-color: var(--arxiv); background: var(--arxiv-soft); }
-    .seal.news { color: var(--news); border-color: var(--news); background: var(--news-soft); }
+    .folio .no { color: var(--ink); font-weight: 600; }
+    .folio .grow { flex: 1; }
+    .seal {
+      display: inline-block;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--red);
+      border: 1.5px solid var(--red);
+      outline: 1px solid var(--red);
+      outline-offset: 1.5px;
+      background: var(--red-soft);
+      padding: 1px 6px;
+      border-radius: 2px;
+      transform: rotate(-2deg);
+    }
+    .seal.env { color: var(--green); border-color: var(--green); outline-color: var(--green); background: var(--green-soft); }
+    .seal.hw { color: var(--blue); border-color: var(--blue); outline-color: var(--blue); background: var(--blue-soft); }
+    .seal.arxiv { color: var(--cyan); border-color: var(--cyan); outline-color: var(--cyan); background: var(--cyan-soft); }
+    .seal.news { color: var(--ochre); border-color: var(--ochre); outline-color: var(--ochre); background: var(--ochre-soft); }
 
-    .meta-row {
+    .kick {
+      flex: none;
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
+      align-items: baseline;
       gap: 6px;
+      margin-bottom: -3px;
     }
-    .chip {
-      font-size: 0.71rem;
-      padding: 2px 7px;
-      border-radius: 4px;
-      background: var(--paper-2);
-      color: var(--ink-2);
-      font-weight: 600;
+    .kick .name { font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 15.5px; color: var(--red); }
+    .kind { font-size: 10px; font-weight: 700; letter-spacing: 0.05em; border: 1px solid var(--ink); padding: 0 5px; border-radius: 2px; }
+    .star-tag { font-size: 10.5px; font-weight: 700; color: var(--ochre); background: var(--ochre-soft); border: 1px solid rgba(168,118,26,0.28); padding: 1px 6px; border-radius: 2px; }
+    .oa-tag { font-size: 10.5px; font-weight: 700; color: var(--green); background: var(--green-soft); border: 1px solid rgba(15,107,62,0.28); padding: 1px 6px; border-radius: 2px; }
+
+    .card h2 {
+      flex: none;
+      margin: 0;
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: calc(var(--fs) * 1.24);
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      overflow: hidden;
     }
-    .chip.star { background: var(--ochre-soft); color: var(--ochre); }
-    .chip.oa { background: var(--accent-soft); color: var(--accent); }
-    .date-pos {
-      margin-left: auto;
-      font-size: 0.72rem;
+    .sub-en {
+      flex: none;
+      margin: -3px 0 0;
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: calc(var(--fs) * 0.90);
+      line-height: 1.32;
       color: var(--muted);
-      font-family: ui-monospace, Consolas, monospace;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
     }
 
-    .kicker {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--seal);
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
+    /* Problem / Method / Result editorial run-in paragraphs */
+    .glance {
+      margin: 3px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
     }
-    .headline-zh {
-      font-size: 1.12rem;
+    .g-row {
+      margin: 0;
+      padding-left: 10px;
+      border-left: 2px solid var(--rule);
+      font-size: calc(var(--fs) * 0.94);
+      line-height: 1.46;
+      color: var(--ink-2);
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 5;
+      overflow: hidden;
+    }
+    .g-row .rh {
+      font-size: 0.78em;
       font-weight: 800;
-      line-height: 1.32;
-      color: var(--ink);
-      margin: 0;
+      letter-spacing: 0.08em;
+      color: var(--ochre);
+      margin-right: 6px;
     }
-    .headline-en {
-      font-size: 0.88rem;
-      font-weight: 600;
-      line-height: 1.35;
+    .g-row.g-p { border-left-color: var(--ochre); }
+    .g-row.g-m { color: var(--ink); border-left-color: var(--red); -webkit-line-clamp: 6; }
+    .g-row.g-m .rh { color: var(--red); }
+    .g-row.g-r { border-left-color: var(--green); -webkit-line-clamp: 5; }
+    .g-row.g-r .rh { color: var(--green); }
+    .g-en-sub {
+      display: block;
+      font-family: var(--serif);
+      font-size: 0.88em;
       color: var(--muted);
-      margin: 0;
+      margin-top: 2px;
     }
-    .headline-en.solo {
-      font-size: 1.05rem;
-      color: var(--ink);
-      font-weight: 700;
+    .num { font-weight: 700; color: var(--red); }
+
+    /* Bottom metadata pinned right above .actions via margin-top: auto */
+    .meta {
+      flex: none;
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--rule);
     }
     .byline {
-      font-size: 0.76rem;
+      font-family: var(--serif);
+      font-size: 12.5px;
       color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
-    /* Problem / Method / Result glance blocks */
-    .pmr-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      margin-top: 2px;
-    }
-    .pmr {
-      padding: 8px 10px;
-      border-radius: 8px;
-      border-left: 3px solid transparent;
-      font-size: 0.86rem;
-      line-height: 1.46;
-    }
-    .pmr.p { background: var(--prob-bg); border-left-color: var(--prob-bd); }
-    .pmr.m { background: var(--meth-bg); border-left-color: var(--meth-bd); }
-    .pmr.r { background: var(--res-bg); border-left-color: var(--res-bd); }
-    .pmr-tag {
-      display: inline-block;
-      font-size: 0.7rem;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      margin-right: 6px;
-      text-transform: uppercase;
-    }
-    .pmr.p .pmr-tag { color: var(--prob-bd); }
-    .pmr.m .pmr-tag { color: var(--meth-bd); }
-    .pmr.r .pmr-tag { color: var(--res-bd); }
-    .pmr-zh { color: var(--ink); font-weight: 500; }
-    .pmr-en { display: block; color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
-
-    .num {
-      color: var(--seal);
-      font-weight: 800;
-      background: var(--seal-soft);
-      padding: 0 3px;
-      border-radius: 3px;
-    }
-
-    .tags-line {
-      font-size: 0.73rem;
-      color: var(--accent);
-      margin-top: 2px;
-    }
-
-    /* Bottom Action Bar inside Card (PaperScroll thumb strip) */
-    .card-actions {
-      flex: none;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      border-top: 1.5px solid var(--ink);
-      margin-top: 8px;
-      padding-top: 4px;
-    }
-    .act-btn {
-      border: 0;
-      background: transparent;
-      color: var(--ink-2);
-      min-height: 44px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      font-size: 0.71rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      border-radius: 8px;
-    }
-    .act-btn:active { background: var(--paper-2); transform: scale(0.95); }
-    .act-btn.on-like { color: var(--seal); }
-    .act-btn.on-skip { color: var(--muted); opacity: 0.75; }
-    .act-ic { font-size: 1.05rem; line-height: 1; }
-
-    /* Bottom Persistent Tab Bar (Mobile & Quick Switch) */
-    .tabbar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 25;
-      height: calc(var(--tabbar-h) + var(--safe-b));
-      padding-bottom: var(--safe-b);
-      background: var(--paper);
-      border-top: 1px solid var(--rule);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-    }
-    .tb-item {
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      font-size: 0.69rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .tb-item.active { color: var(--accent); font-weight: 800; }
-    .tb-ic { font-size: 1.08rem; line-height: 1; }
-
-    /* ===== List View Mode (Desktop/Quick Scan) ===== */
-    .list-wrap {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 12px 12px calc(var(--tabbar-h) + 28px + var(--safe-b));
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .list-card {
-      background: var(--card);
-      border: 1px solid var(--rule);
-      border-radius: 12px;
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .list-ops {
+    .facts {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 4px;
+      gap: 4px 5px;
     }
-    .btn-xs {
+    .fact {
+      flex: none;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--ink-2);
+      background: var(--paper-2);
       border: 1px solid var(--rule);
-      background: var(--paper);
-      color: var(--ink);
-      border-radius: 6px;
-      padding: 3px 9px;
-      font-size: 0.75rem;
-      cursor: pointer;
-      text-decoration: none;
+      padding: 1.5px 6px;
+      border-radius: 2px;
     }
-    .btn-xs.on { background: var(--seal-soft); border-color: var(--seal); color: var(--seal); font-weight: 700; }
+    .fact.tag { color: var(--ink-2); border-color: var(--rule); background: var(--paper-2); }
 
-    /* ===== Slide-up Sheets (Filter/Settings + Close Reading) ===== */
-    .sheet-mask {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(0, 0, 0, 0.45);
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-    }
-    .sheet-mask.hidden { display: none; }
-    .sheet {
-      width: 100%;
-      max-width: 680px;
-      max-height: 84dvh;
-      background: var(--card);
-      color: var(--ink);
-      border-radius: 18px 18px 0 0;
-      border-top: 1px solid var(--rule);
-      padding: 16px 18px calc(22px + var(--safe-b));
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    @media (min-width: 720px) {
-      .sheet-mask { align-items: center; padding: 20px; }
-      .sheet { border-radius: 16px; border: 1px solid var(--rule); }
-    }
-    .sheet-hd {
+    /* Bottom Action Bar: Always locked at the exact bottom of every card */
+    .actions {
+      flex: none;
       display: flex;
       justify-content: space-between;
+      border-top: 1.5px solid var(--ink);
+      padding-top: 3px;
+      margin: 4px -6px 0;
+    }
+    .actions button, .actions a {
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 48px;
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      border-bottom: 1px solid var(--rule);
-      padding-bottom: 8px;
-    }
-    .sheet-title { font-weight: 800; font-size: 1rem; }
-    .seg-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
-    .seg {
-      display: inline-flex;
-      border: 1px solid var(--rule);
-      border-radius: 8px;
-      overflow: hidden;
-      background: var(--paper);
-    }
-    .seg button {
-      border: 0;
-      background: transparent;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10.5px;
       color: var(--muted);
-      padding: 6px 10px;
-      font-size: 0.8rem;
-      cursor: pointer;
+      text-decoration: none;
+      border-radius: 6px;
     }
-    .seg button.active { background: var(--ink); color: var(--paper); font-weight: 700; }
-    input[type="search"], select {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid var(--rule);
-      border-radius: 8px;
-      background: var(--paper);
-      color: var(--ink);
-      font-size: 0.9rem;
-    }
-    .abs-full {
-      font-size: 0.92rem;
-      line-height: 1.65;
-      color: var(--ink-2);
-      background: var(--paper);
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px solid var(--rule);
-    }
-    .sent-p { background: var(--prob-bg); padding: 1px 3px; border-radius: 3px; }
-    .sent-m { background: var(--meth-bg); padding: 1px 3px; border-radius: 3px; }
-    .sent-r { background: var(--res-bg); padding: 1px 3px; border-radius: 3px; }
+    .actions button:active, .actions a:active { background: var(--paper-2); transform: scale(0.92); }
+    .actions svg { width: 21px; height: 21px; fill: none; stroke: var(--ink); stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+    .actions .on.like svg { fill: var(--red); stroke: var(--red); }
+    .actions .on.like { color: var(--red); font-weight: 700; }
+    .actions .on.skip svg { stroke: var(--ochre); }
+    .actions .on.skip { color: var(--ochre); font-weight: 700; }
 
-    /* Double-tap floating heart + load more slide */
-    .heart-burst {
-      position: fixed;
-      z-index: 60;
-      font-size: 64px;
-      pointer-events: none;
-      transform: translate(-50%, -50%) scale(0.4);
-      animation: popHeart 0.7s ease forwards;
+    /* Desktop wide spread inside .card */
+    .card-split {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
     }
-    @keyframes popHeart {
-      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
-      35% { opacity: 1; transform: translate(-50%, -60%) scale(1.15); }
-      100% { opacity: 0; transform: translate(-50%, -120%) scale(1.25); }
+    .col-right { display: none; }
+    @media (min-width: 960px) {
+      .card { max-width: 1120px; margin: 0 auto; padding: calc(var(--mast) + 12px) 32px 14px; }
+      .card-split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 28px;
+      }
+      .col-right {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        border-left: 1px dashed var(--rule);
+        padding-left: 24px;
+        overflow-y: auto;
+      }
+      .col-right .abs-full {
+        font-family: var(--serif);
+        font-size: calc(var(--fs) * 1.05);
+        line-height: 1.62;
+        color: var(--ink-2);
+      }
+      .card h2 { -webkit-line-clamp: 4; font-size: calc(var(--fs) * 1.38); }
+      .g-row { -webkit-line-clamp: 5; }
     }
-    .swipe-cue {
-      text-align: center;
-      font-size: 0.72rem;
+
+    /* ===== List View Mode ===== */
+    .list-feed {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: calc(var(--mast) + var(--safe-t) + 8px) 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .l-card {
+      background: var(--plate);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: var(--shadow);
+    }
+    .l-card h3 { margin: 2px 0 0; font-size: 16px; line-height: 1.35; }
+    .l-ops { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .btn-xs { border: 1px solid var(--rule); background: var(--paper); padding: 3px 9px; border-radius: 4px; font-size: 12px; text-decoration: none; }
+    .btn-xs.on { border-color: var(--red); color: var(--red); background: var(--red-soft); font-weight: 700; }
+
+    /* ===== Bottom Tabbar ===== */
+    .tabbar {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: calc(var(--tabbar) + var(--safe-b));
+      padding-bottom: var(--safe-b);
+      display: flex;
+      background: var(--paper);
+      border-top: 1.5px solid var(--ink);
+      z-index: 20;
+    }
+    .tabbar button {
+      flex: 1;
       color: var(--muted);
-      padding-top: 2px;
-      animation: bob 2s ease-in-out infinite;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
     }
-    @keyframes bob { 50% { transform: translateY(-3px); } }
-    .empty-box {
-      margin: 24px auto;
-      max-width: 460px;
-      text-align: center;
-      padding: 30px 20px;
-      background: var(--card);
-      border: 1px dashed var(--rule);
-      border-radius: 14px;
-      color: var(--muted);
+    .tabbar button .ic { font-size: 15px; line-height: 1; }
+    .tabbar button.on { color: var(--ink); font-weight: 800; }
+    .tabbar button.on .lbl-txt { border-bottom: 2px solid var(--red); }
+
+    /* ===== Library & Settings Views ===== */
+    .page-head { padding: calc(16px + var(--safe-t)) 18px 10px; border-bottom: 1.5px solid var(--ink); max-width: 820px; margin: 0 auto; }
+    .page-head .kicker { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; color: var(--red); text-transform: uppercase; }
+    .page-head h1 { margin: 2px 0 8px; font-family: var(--serif); font-size: 28px; }
+    .sub-tabs { display: flex; gap: 16px; }
+    .sub-tabs button { font-size: 14px; color: var(--muted); padding: 6px 0; border-bottom: 2px solid transparent; }
+    .sub-tabs button.on { color: var(--ink); font-weight: 700; border-bottom-color: var(--red); }
+    .lib-list, .settings-box { max-width: 820px; margin: 0 auto; padding: 12px 16px 28px; display: flex; flex-direction: column; gap: 10px; }
+    .settings-sec { border-bottom: 1px solid var(--rule); padding: 12px 0; display: flex; flex-direction: column; gap: 10px; }
+    .settings-sec h2 { margin: 0; font-size: 14px; color: var(--ink); }
+    .seg { display: flex; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+    .seg button { flex: 1; padding: 8px 6px; font-size: 13px; color: var(--muted); background: var(--paper-2); }
+    .seg button + button { border-left: 1px solid var(--rule); }
+    .seg button.on { background: var(--ink); color: var(--paper); font-weight: 700; }
+    input[type="search"], select {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--rule); border-radius: 4px;
+      background: var(--plate); color: var(--ink); font-size: 14px;
     }
+
+    /* ===== Close-Reading Sheet (PaperScroll Authentic Style) ===== */
+    .sheet { position: fixed; inset: 0; z-index: 40; }
+    .sheet-backdrop { position: absolute; inset: 0; background: rgba(20, 16, 10, 0.5); transition: opacity .22s var(--ease); }
+    .sheet-body {
+      position: absolute; left: 0; right: 0; bottom: 0; max-height: 88%;
+      overflow-y: auto; background: var(--paper); border-top: 1.5px solid var(--ink);
+      border-radius: 14px 14px 0 0;
+      padding: 8px 18px calc(20px + var(--safe-b));
+      max-width: 780px; margin: 0 auto;
+      animation: rise .28s var(--ease);
+      will-change: transform, opacity;
+    }
+    .sheet-body.anim { transition: transform .22s var(--ease), opacity .22s var(--ease); }
+    @keyframes rise { from { transform: translateY(35%); opacity: 0; } }
+    .sheet-grip { width: 44px; height: 4px; border-radius: 4px; background: var(--rule); margin: 4px auto 12px; }
+    .sheet h3 { margin: 0 0 6px; font-size: 20px; line-height: 1.25; font-weight: 700; }
+    .sheet .abs-box { font-family: var(--serif); font-size: calc(var(--fs) * 1.06); line-height: 1.6; color: var(--ink-2); text-align: justify; }
+    .sheet .abs-box::first-letter { font-size: 2.8em; float: left; line-height: 0.86; margin: 4px 7px 0 0; color: var(--red); font-weight: 700; }
+    .sheet .abs-box .s-p { color: var(--ink); background: linear-gradient(transparent 62%, var(--ochre-soft) 62%); }
+    .sheet .abs-box .s-m { color: var(--ink); background: linear-gradient(transparent 62%, var(--red-soft) 62%); }
+    .sheet .abs-box .s-r { color: var(--ink); font-weight: 700; }
+    .sheet .legend { display: flex; gap: 10px; font-size: 11.5px; font-weight: 700; margin: 8px 0; flex-wrap: wrap; }
+    .sheet .links { display: flex; flex-wrap: nowrap; gap: 6px; margin-top: 14px; }
+    .sheet .links a, .sheet .links button {
+      flex: 1 1 0; min-width: 0; min-height: 38px; padding: 6px 4px;
+      border: 1px solid var(--ink); border-radius: 4px; font-size: 12.5px;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+      white-space: nowrap;
+    }
+    .sheet .links a.primary { background: var(--ink); color: var(--paper); font-weight: 700; }
+    .sheet .links-extra { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .sheet .links-extra a { padding: 4px 10px; border: 1px solid var(--rule); background: var(--paper-2); border-radius: 4px; font-size: 12px; text-decoration: none; }
+
+    /* Double-tap heart & toast */
+    .burst {
+      position: fixed; z-index: 60; font-size: 68px; color: var(--red); pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.3); animation: burst .75s var(--ease) forwards;
+    }
+    @keyframes burst {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(.3); }
+      30% { opacity: 1; transform: translate(-50%, -60%) scale(1.15); }
+      100% { opacity: 0; transform: translate(-50%, -125%) scale(1.25); }
+    }
+    .toast {
+      position: fixed; left: 50%; bottom: calc(var(--tabbar) + var(--safe-b) + 18px); transform: translateX(-50%);
+      background: var(--ink); color: var(--paper); padding: 8px 15px; border-radius: 4px; font-size: 13px; z-index: 70;
+    }
+    .empty-msg { padding: 48px 24px; text-align: center; color: var(--muted); }
   </style>
 </head>
-<body class="deck-active" data-theme="paper">
+<body>
+<div id="app">
+  <!-- ===== 1. FEED VIEW ===== -->
+  <main id="view-feed" class="view active deck-mode">
+    <header class="masthead">
+      <div class="mast-title">
+        <span><span class="mast-p">Paper</span><span class="mast-s">Radar</span></span>
+        <span class="read-count" id="feedCounter">0/0</span>
+      </div>
+      <div class="mast-right">
+        <button class="pill-mini" id="btnChannel" title="切换频道">★ 推荐</button>
+        <button class="pill-mini" id="btnView" title="切换刷卡或列表">列表</button>
+      </div>
+    </header>
+    <div id="feedBox" class="feed"></div>
+  </main>
 
-<header class="mast">
-  <div class="mast-brand">
-    <span class="mast-title">科研文献雷达</span>
-    <span class="mast-sub" id="mastSub">加载中...</span>
-  </div>
-  <div class="mast-btns">
-    <button class="pill-btn" id="viewBtn" title="切换刷卡/列表">📃 列表</button>
-    <button class="pill-btn" id="filterBtn">🔍 筛选</button>
-  </div>
-</header>
+  <!-- ===== 2. LIBRARY VIEW ===== -->
+  <main id="view-library" class="view">
+    <header class="page-head">
+      <div class="kicker">My Library</div>
+      <h1>收藏与动态</h1>
+      <div class="sub-tabs" id="libTabs">
+        <button data-k="liked" class="on">♥ 我的收藏</button>
+        <button data-k="news">📰 行业动态</button>
+        <button data-k="skipped">✕ 已跳过</button>
+      </div>
+    </header>
+    <div id="libList" class="lib-list"></div>
+  </main>
 
-<main id="stage"></main>
-
-<nav class="tabbar" id="tabbar">
-  <button class="tb-item active" data-mode="star"><span class="tb-ic">★</span><span>推荐</span></button>
-  <button class="tb-item" data-mode="env"><span class="tb-ic">🌿</span><span>环境</span></button>
-  <button class="tb-item" data-mode="hw_ax"><span class="tb-ic">⚙</span><span>硬件/AI</span></button>
-  <button class="tb-item" data-mode="liked"><span class="tb-ic">♥</span><span>收藏</span></button>
-  <button class="tb-item" data-mode="news"><span class="tb-ic">📰</span><span>动态</span></button>
-</nav>
-
-<!-- Filter & Settings Sheet -->
-<div class="sheet-mask hidden" id="filterSheet">
-  <div class="sheet" onclick="event.stopPropagation()">
-    <div class="sheet-hd">
-      <span class="sheet-title">检索、频道与阅读偏好</span>
-      <button class="pill-btn" onclick="closeSheet('filterSheet')">完成</button>
-    </div>
-    <input type="search" id="searchBox" placeholder="搜标题、中文译文、DOI、关键词 (如 microplastic / robot)...">
-    <select id="journalSelect">
-      <option value="">全部期刊 / 来源</option>
-    </select>
-    <div class="seg-row">
-      <span class="mast-sub">精准频道</span>
-      <div class="seg" id="modeSeg">
-        <button data-val="star">推荐</button>
-        <button data-val="hardware">只看硬件</button>
-        <button data-val="arxiv">只看arXiv</button>
-        <button data-val="all">全库</button>
+  <!-- ===== 3. SETTINGS & SEARCH VIEW ===== -->
+  <main id="view-settings" class="view">
+    <header class="page-head">
+      <div class="kicker">Filter &amp; Preferences</div>
+      <h1>检索与偏好</h1>
+    </header>
+    <div class="settings-box">
+      <div class="settings-sec">
+        <h2>检索与按刊过滤</h2>
+        <input type="search" id="searchBox" placeholder="搜中英文标题、DOI、关键词 (如 PFAS / robot / sensor)...">
+        <select id="journalSelect"><option value="">全部期刊 / arXiv 来源</option></select>
+        <button class="pill-mini on" id="btnApplyFilter" style="align-self:flex-start;padding:7px 14px;font-size:13px">查看筛选结果 →</button>
+      </div>
+      <div class="settings-sec">
+        <h2>频道过滤</h2>
+        <div class="seg" id="channelSeg">
+          <button data-val="star">★ 推荐</button>
+          <button data-val="env">🌿 环境</button>
+          <button data-val="hardware">⚙ 硬件</button>
+          <button data-val="arxiv">🤖 arXiv</button>
+          <button data-val="all">全库</button>
+        </div>
+      </div>
+      <div class="settings-sec">
+        <h2>语言显示（智谱 GLM-4.7-Flash 缓存）</h2>
+        <div class="seg" id="langSeg">
+          <button data-val="bi">中英对照</button>
+          <button data-val="zh">中文优先</button>
+          <button data-val="en">纯英文</button>
+        </div>
+      </div>
+      <div class="settings-sec">
+        <h2>信息密度（单卡行数）</h2>
+        <div class="seg" id="densSeg">
+          <button data-val="compact">精简</button>
+          <button data-val="std">标准</button>
+          <button data-val="full">详读</button>
+        </div>
+      </div>
+      <div class="settings-sec">
+        <h2>纸张主题</h2>
+        <div class="seg" id="themeSeg">
+          <button data-val="auto">跟随系统</button>
+          <button data-val="paper">暖纸</button>
+          <button data-val="light">清雅</button>
+          <button data-val="night">夜间</button>
+        </div>
+      </div>
+      <div class="settings-sec">
+        <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer">
+          <input type="checkbox" id="hideSkipped" checked> 刷论文时自动隐藏已“跳过”的文献
+        </label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+          <a class="pill-mini" style="text-decoration:none" href="digest_latest.md" target="_blank">精选 Markdown</a>
+          <a class="pill-mini" style="text-decoration:none" href="feed.xml" target="_blank">RSS 源</a>
+          <a class="pill-mini" style="text-decoration:none" href="digest_latest.json" target="_blank">NotebookLM JSON</a>
+        </div>
+        <div class="read-count" id="statsFoot"></div>
       </div>
     </div>
-    <div class="seg-row">
-      <span class="mast-sub">语言显示</span>
-      <div class="seg" id="langSeg">
-        <button data-val="bi">中英对照</button>
-        <button data-val="zh">中文优先</button>
-        <button data-val="en">纯英文</button>
-      </div>
-    </div>
-    <div class="seg-row">
-      <span class="mast-sub">信息密度</span>
-      <div class="seg" id="densSeg">
-        <button data-val="compact">精简</button>
-        <button data-val="std">标准</button>
-        <button data-val="full">详读</button>
-      </div>
-    </div>
-    <div class="seg-row">
-      <span class="mast-sub">纸张主题</span>
-      <div class="seg" id="themeSeg">
-        <button data-val="paper">暖纸</button>
-        <button data-val="light">清雅</button>
-        <button data-val="dark">夜间</button>
-      </div>
-    </div>
-    <div class="seg-row">
-      <label style="font-size:0.84rem;display:flex;align-items:center;gap:6px;cursor:pointer">
-        <input type="checkbox" id="hideSkipped" checked> 自动隐藏已“跳过”条目
-      </label>
-      <a class="pill-btn" style="text-decoration:none" href="digest_latest.md" target="_blank">MD 简报</a>
-    </div>
-  </div>
+  </main>
+
+  <!-- ===== Bottom 5-Tab Navigation ===== -->
+  <nav class="tabbar" id="tabbar">
+    <button data-tab="star" class="on"><span class="ic">★</span><span class="lbl-txt">推荐</span></button>
+    <button data-tab="env"><span class="ic">🌿</span><span class="lbl-txt">环境</span></button>
+    <button data-tab="hw_ax"><span class="ic">⚙</span><span class="lbl-txt">硬件/AI</span></button>
+    <button data-tab="library"><span class="ic">♥</span><span class="lbl-txt">书房</span></button>
+    <button data-tab="settings"><span class="ic">🔍</span><span class="lbl-txt">筛选</span></button>
+  </nav>
 </div>
 
-<!-- Detail Close-Reading Sheet -->
-<div class="sheet-mask hidden" id="detailSheet">
-  <div class="sheet" onclick="event.stopPropagation()" id="detailBody"></div>
+<!-- ===== Close-Reading Sheet ===== -->
+<div id="sheet" class="sheet hidden">
+  <div class="sheet-backdrop" onclick="closeSheet()"></div>
+  <div class="sheet-body" id="sheetBody"></div>
 </div>
+<div id="toast" class="toast hidden"></div>
 
 <script>
-const PREFS_KEY = 'journal_radar_prefs_v3';
-const MARKS_KEY = 'journal_radar_marks_v2';
+const PREFS_KEY = 'pr_prefs_v4';
+const MARKS_KEY = 'pr_marks_v2';
 function loadJson(k, d) { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch { return d; } }
-
-const defaultView = window.innerWidth < 900 ? 'deck' : 'deck';
-const prefs = Object.assign({ view: defaultView, lang: 'bi', dens: 'std', theme: 'paper', hideSkipped: true }, loadJson(PREFS_KEY, {}));
+const prefs = Object.assign({ view: 'deck', lang: 'bi', dens: 'std', theme: 'paper', hideSkipped: true }, loadJson(PREFS_KEY, {}));
 const marks = loadJson(MARKS_KEY, { liked: {}, skipped: {} });
-const state = { data: null, mode: 'star', q: '', journal: '', activeIdx: 0, limit: 45, items: [] };
-let ioObserver = null;
+
+const state = {
+  data: null,
+  activeView: 'feed',     // feed | library | settings
+  channel: 'star',        // star | env | hardware | arxiv | hw_ax | all
+  libTab: 'liked',        // liked | news | skipped
+  q: '',
+  journal: '',
+  activeIdx: 0,
+  limit: 40,
+  items: []
+};
+let ioObs = null;
+
+const CH_NAMES = { star: '★ 推荐', env: '🌿 环境', hardware: '⚙ 硬件', arxiv: '🤖 arXiv', hw_ax: '⚙ 硬件/AI', all: '全库' };
+const CH_ORDER = ['star', 'env', 'hw_ax', 'arxiv', 'hardware', 'all'];
 
 function savePrefs() { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); }
 function saveMarks() { localStorage.setItem(MARKS_KEY, JSON.stringify(marks)); }
@@ -651,38 +639,37 @@ function hlNums(txt) {
   return esc(txt).replace(/(\b\d+(?:\.\d+)?\s?(?:%|×|-fold|mg\/L|μg\/L|ug\/L|ng\/L|ppm|ppb|ppt|mW|μW|MHz|GHz|kHz|Hz|mV|ms)\b|\bLOD\b)/gi, '<span class="num">$1</span>');
 }
 function buzz(ms = 10) { try { navigator.vibrate?.(ms); } catch {} }
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.add('hidden'), 1500);
+}
 
-function openSheet(id) { document.getElementById(id).classList.remove('hidden'); }
-function closeSheet(id) { document.getElementById(id).classList.add('hidden'); }
-document.getElementById('filterSheet').addEventListener('click', () => closeSheet('filterSheet'));
-document.getElementById('detailSheet').addEventListener('click', () => closeSheet('detailSheet'));
+function applyTheme() {
+  const root = document.documentElement;
+  if (prefs.theme === 'auto') root.removeAttribute('data-theme');
+  else root.dataset.theme = prefs.theme;
+}
 
 function getFiltered() {
   const d = state.data;
   if (!d) return [];
   const q = state.q.trim().toLowerCase();
   const jSel = state.journal;
-  let arr = [];
-  if (state.mode === 'news') {
-    arr = d.news.map(n => ({ ...n, _kind: 'news' }));
-  } else {
-    arr = d.articles.filter(a => {
-      if (state.mode === 'star' && !a.starred) return false;
-      if (state.mode === 'env' && a.category !== 'env') return false;
-      if (state.mode === 'hw_ax' && a.category !== 'hardware' && a.category !== 'arxiv') return false;
-      if (state.mode === 'hardware' && a.category !== 'hardware') return false;
-      if (state.mode === 'arxiv' && a.category !== 'arxiv') return false;
-      if (state.mode === 'liked' && !marks.liked[a.uid]) return false;
-      if (state.mode === 'all' && a.filter_mode === 'keyword_filter' && !a.starred && a.category !== 'arxiv') return false;
-      return true;
-    }).map(a => ({ ...a, _kind: 'article' }));
-  }
-  return arr.filter(it => {
-    if (prefs.hideSkipped && state.mode !== 'liked' && marks.skipped[it.uid]) return false;
-    if (jSel && (it.journal_key || it.source_key) !== jSel) return false;
+  return d.articles.filter(a => {
+    if (state.channel === 'star' && !a.starred) return false;
+    if (state.channel === 'env' && a.category !== 'env') return false;
+    if (state.channel === 'hardware' && a.category !== 'hardware') return false;
+    if (state.channel === 'arxiv' && a.category !== 'arxiv') return false;
+    if (state.channel === 'hw_ax' && a.category !== 'hardware' && a.category !== 'arxiv') return false;
+    if (state.channel === 'all' && a.filter_mode === 'keyword_filter' && !a.starred && a.category !== 'arxiv') return false;
+    if (prefs.hideSkipped && marks.skipped[a.uid]) return false;
+    if (jSel && a.journal_key !== jSel) return false;
     if (!q) return true;
-    const z = it.zh || {};
-    return [it.title, z.title, it.abstract, z.problem, z.method, z.result, it.summary, it.title_zh, it.doi, it.authors, (it.matched_tags || []).join(' ')]
+    const z = a.zh || {};
+    return [a.title, z.title, a.abstract, z.problem, z.method, z.result, a.doi, a.authors, (a.matched_tags || []).join(' ')]
       .join(' ').toLowerCase().includes(q);
   });
 }
@@ -691,339 +678,458 @@ function toggleMark(kind, uid, evt) {
   if (evt) evt.stopPropagation();
   buzz(12);
   if (kind === 'liked') {
-    if (marks.liked[uid]) delete marks.liked[uid];
-    else { marks.liked[uid] = Date.now(); delete marks.skipped[uid]; }
+    if (marks.liked[uid]) { delete marks.liked[uid]; showToast('已取消收藏'); }
+    else { marks.liked[uid] = Date.now(); delete marks.skipped[uid]; showToast('已加入书房收藏 ♥'); }
   } else {
     if (marks.skipped[uid]) delete marks.skipped[uid];
-    else { marks.skipped[uid] = Date.now(); delete marks.liked[uid]; }
+    else { marks.skipped[uid] = Date.now(); delete marks.liked[uid]; showToast('已标记跳过'); }
   }
   saveMarks();
-  render(true);
-}
-
-function burstHeart(x, y) {
-  const el = document.createElement('div');
-  el.className = 'heart-burst';
-  el.textContent = '♥';
-  el.style.color = 'var(--seal)';
-  el.style.left = x + 'px';
-  el.style.top = y + 'px';
-  document.body.appendChild(el);
-  setTimeout(() => el.remove(), 750);
-}
-
-function titleBlock(en, zh) {
-  if (prefs.lang === 'en' || !zh) return `<h2 class="headline-en solo">${esc(en)}</h2>`;
-  if (prefs.lang === 'zh') return `<h2 class="headline-zh">${esc(zh)}</h2>${prefs.dens === 'full' ? `<p class="headline-en">${esc(en)}</p>` : ''}`;
-  return `<h2 class="headline-zh">${esc(zh)}</h2><p class="headline-en">${esc(en)}</p>`;
-}
-
-function pmrHtml(it) {
-  const g = it.glance || {}, z = it.zh || {};
-  const blocks = [];
-  const add = (cls, lbl, enTxt, zhTxt) => {
-    if (!enTxt && !zhTxt) return;
-    let content = '';
-    if (prefs.lang === 'en' || !zhTxt) content = `<span class="pmr-zh">${hlNums(enTxt)}</span>`;
-    else if (prefs.lang === 'zh') content = `<span class="pmr-zh">${hlNums(zhTxt)}</span>`;
-    else content = `<span class="pmr-zh">${hlNums(zhTxt)}</span><span class="pmr-en">${hlNums(enTxt)}</span>`;
-    blocks.push(`<div class="pmr ${cls}"><span class="pmr-tag">${lbl}</span>${content}</div>`);
-  };
-  if (prefs.dens !== 'compact') add('p', '痛点 Problem', g.problem, z.problem);
-  add('m', '方法 Method', g.method, z.method);
-  if (prefs.dens !== 'compact') add('r', '结果 Result', g.result, z.result);
-  if (!blocks.length && (z.abstract || it.abstract)) {
-    add('m', '摘要', it.abstract ? it.abstract.slice(0, 320) + (it.abstract.length > 320 ? '…' : '') : '', z.abstract);
-  }
-  return blocks.join('');
-}
-
-function coloredAbstract(it) {
-  const g = it.glance || {}, z = it.zh || {}, sents = g.sents || [], roles = g.roles || {};
-  let en = '';
-  if (sents.length) {
-    en = sents.map((s, idx) => {
-      const c = roles.problem === idx ? 'sent-p' : (roles.method === idx ? 'sent-m' : (roles.result === idx ? 'sent-r' : ''));
-      return c ? `<span class="${c}">${hlNums(s)}</span>` : hlNums(s);
-    }).join(' ');
-  } else if (it.abstract) en = hlNums(it.abstract);
-  const zhIntro = [z.problem, z.method, z.result].filter(Boolean).join(' ') || z.abstract;
-  return (zhIntro ? `<div style="margin-bottom:8px;font-weight:600;color:var(--ink)">${hlNums(zhIntro)}</div>` : '') + (en ? `<div>${en}</div>` : '');
-}
-
-function openDetail(uid) {
-  const it = state.items.find(x => x.uid === uid);
-  if (!it) return;
-  const body = document.getElementById('detailBody');
-  if (it._kind === 'news') {
-    body.innerHTML = `
-      <div class="sheet-hd"><span class="sheet-title">${esc(it.source_name)}</span><button class="pill-btn" onclick="closeSheet('detailSheet')">关闭</button></div>
-      <h2 class="headline-zh">${esc(it.title_zh || it.title)}</h2>
-      ${it.title_zh ? `<p class="headline-en">${esc(it.title)}</p>` : ''}
-      <div class="abs-full">${esc(it.summary_zh || '')}${it.summary ? `<div style="margin-top:8px">${esc(it.summary)}</div>` : ''}</div>
-      <a class="pill-btn active" style="justify-content:center;text-decoration:none" href="${esc(it.link)}" target="_blank" rel="noopener">打开新闻原文 ↗</a>`;
-    openSheet('detailSheet');
-    return;
-  }
-  const url = it.doi && it.category !== 'arxiv' ? `https://doi.org/${encodeURIComponent(it.doi)}` : (it.url || '#');
-  const g = it.glance || {}, z = it.zh || {};
-  const extraLinks = [
-    it.oa_url ? `<a class="pill-btn" style="text-decoration:none" href="${esc(it.oa_url)}" target="_blank">PDF 原文</a>` : '',
-    g.html_url ? `<a class="pill-btn" style="text-decoration:none" href="${esc(g.html_url)}" target="_blank">arXiv HTML</a>` : '',
-    ...(g.code || []).map(u => `<a class="pill-btn" style="text-decoration:none" href="${esc(u)}" target="_blank">开源代码</a>`),
-    ...(g.project || []).map(u => `<a class="pill-btn" style="text-decoration:none" href="${esc(u)}" target="_blank">项目页</a>`),
-  ].join('');
-  body.innerHTML = `
-    <div class="sheet-hd"><span class="sheet-title">${esc(it.journal_short)} · ${esc(it.published_at)}</span><button class="pill-btn" onclick="closeSheet('detailSheet')">关闭</button></div>
-    ${titleBlock(it.title, z.title)}
-    <div class="byline" style="white-space:normal">${esc(it.authors || '未知作者')}${it.doi ? ` · DOI: ${esc(it.doi)}` : ''}</div>
-    <div class="abs-full">${coloredAbstract(it) || '暂无摘要，请直接打开原文。'}</div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px">
-      <a class="pill-btn active" style="text-decoration:none" href="${esc(url)}" target="_blank" rel="noopener">打开出版商/原文 ↗</a>
-      ${it.doi ? `<button class="pill-btn" onclick='navigator.clipboard?.writeText(${JSON.stringify(it.doi)});this.textContent="已复制 DOI"'>复制 DOI</button>` : ''}
-      ${extraLinks}
-    </div>`;
-  openSheet('detailSheet');
-}
-
-function renderDeck(items) {
-  const visible = items.slice(0, state.limit);
-  const slides = visible.map((it, idx) => {
-    if (it._kind === 'news') {
-      return `
-        <section class="snap-slide" data-idx="${idx}">
-          <article class="snap-card">
-            <div class="card-body">
-              <div class="meta-row"><span class="seal news">${esc(it.source_name)}</span><span class="date-pos">${idx + 1}/${items.length} · ${esc(it.published_at.slice(0,10))}</span></div>
-              ${titleBlock(it.title, it.title_zh)}
-              <div class="pmr m"><span class="pmr-tag">前沿速览</span><span class="pmr-zh">${esc(it.summary_zh || it.summary || '点击下方打开原文查看')}</span>${it.summary_zh && it.summary ? `<span class="pmr-en">${esc(it.summary)}</span>` : ''}</div>
-            </div>
-            <div class="card-actions">
-              <button class="act-btn" onclick='openDetail(${JSON.stringify(it.uid)})'><span class="act-ic">📄</span>详读</button>
-              <a class="act-btn" href="${esc(it.link)}" target="_blank" rel="noopener"><span class="act-ic">↗</span>原文</a>
-              <span class="act-btn" style="opacity:.4"><span class="act-ic">📰</span>动态</span>
-              <span class="act-btn" style="opacity:.4"><span class="act-ic">↕</span>上滑换篇</span>
-            </div>
-          </article>
-        </section>`;
-    }
-    const catCls = it.category === 'hardware' ? 'hw' : (it.category === 'arxiv' ? 'arxiv' : (it.category === 'env' ? 'env' : ''));
-    const g = it.glance || {}, z = it.zh || {};
-    const url = it.doi && it.category !== 'arxiv' ? `https://doi.org/${encodeURIComponent(it.doi)}` : (it.url || '#');
-    const liked = !!marks.liked[it.uid], skipped = !!marks.skipped[it.uid];
-    const kinds = (g.kinds || []).map(k => `<span class="chip">${esc(k)}</span>`).join('');
-    return `
-      <section class="snap-slide" data-idx="${idx}" ondblclick='dblLike(event, ${JSON.stringify(it.uid)})'>
-        <article class="snap-card">
-          <div class="card-grid">
-            <div class="card-body">
-              ${g.name ? `<div class="kicker">${esc(g.name)}</div>` : ''}
-              <div class="meta-row">
-                <span class="seal ${catCls}">${esc(it.journal_short)}</span>
-                ${it.starred ? `<span class="chip star">★ ${it.score}</span>` : ''}
-                ${it.is_oa ? `<span class="chip oa">OA</span>` : ''}
-                ${kinds}
-                <span class="date-pos">${idx + 1}/${items.length} · ${esc((it.published_at || '').slice(0,10))}</span>
-              </div>
-              ${titleBlock(it.title, z.title)}
-              <div class="byline">${esc(it.authors || '')}</div>
-              <div class="pmr-stack">${pmrHtml(it)}</div>
-              ${it.matched_tags?.length ? `<div class="tags-line">命中：${esc(it.matched_tags.join(' · '))}</div>` : ''}
-              ${idx === 0 ? `<div class="swipe-cue">↑ 向上轻扫刷下一篇 · 双击卡片可收藏 ↑</div>` : ''}
-            </div>
-            <div class="card-col-right">
-              <div class="mast-sub" style="margin-bottom:8px;font-weight:700">完整摘要句法分色（痛点 / 方法 / 结果）</div>
-              <div class="abs-full">${coloredAbstract(it) || '暂无摘要，请点右下角打开原文。'}</div>
-            </div>
-          </div>
-          <div class="card-actions">
-            <button class="act-btn ${liked ? 'on-like' : ''}" onclick='toggleMark("liked", ${JSON.stringify(it.uid)}, event)'><span class="act-ic">${liked ? '♥' : '♡'}</span>${liked ? '已收藏' : '收藏'}</button>
-            <button class="act-btn ${skipped ? 'on-skip' : ''}" onclick='toggleMark("skipped", ${JSON.stringify(it.uid)}, event)'><span class="act-ic">✕</span>跳过</button>
-            <button class="act-btn" onclick='openDetail(${JSON.stringify(it.uid)})'><span class="act-ic">📄</span>详读</button>
-            <a class="act-btn" href="${esc(it.oa_url || url)}" target="_blank" rel="noopener"><span class="act-ic">↗</span>${it.oa_url ? 'PDF' : '原文'}</a>
-          </div>
-        </article>
-      </section>`;
-  }).join('');
-
-  const tailMore = items.length > visible.length
-    ? `<section class="snap-slide"><div class="empty-box"><p>已加载前 ${visible.length} / ${items.length} 篇</p><button class="pill-btn active" onclick="loadMore()">继续加载下一批 →</button></div></section>`
-    : '';
-  return `<div class="deck-viewport" id="deckViewport">${slides}${tailMore}</div>`;
+  if (state.activeView === 'feed') renderFeed(true);
+  else if (state.activeView === 'library') renderLibrary();
 }
 
 function dblLike(e, uid) {
-  burstHeart(e.clientX, e.clientY);
+  const b = document.createElement('div');
+  b.className = 'burst'; b.textContent = '♥';
+  b.style.left = e.clientX + 'px'; b.style.top = e.clientY + 'px';
+  document.body.appendChild(b);
+  setTimeout(() => b.remove(), 750);
   if (!marks.liked[uid]) toggleMark('liked', uid);
 }
 
-function loadMore() {
-  state.limit += 45;
-  render(true);
+function renderTitle(a) {
+  const z = a.zh || {};
+  if (prefs.lang === 'en' || !z.title) return `<h2>${esc(a.title)}</h2>`;
+  if (prefs.lang === 'zh') return `<h2>${esc(z.title)}</h2>${prefs.dens === 'full' ? `<p class="sub-en">${esc(a.title)}</p>` : ''}`;
+  return `<h2>${esc(z.title)}</h2><p class="sub-en">${esc(a.title)}</p>`;
 }
 
-function renderList(items) {
-  const visible = items.slice(0, state.limit);
-  const rows = visible.map(it => {
-    if (it._kind === 'news') {
-      return `
-        <article class="list-card">
-          <div class="meta-row"><span class="seal news">${esc(it.source_name)}</span><span class="date-pos">${esc(it.published_at)}</span></div>
-          ${titleBlock(it.title, it.title_zh)}
-          <div class="list-ops"><button class="btn-xs" onclick='openDetail(${JSON.stringify(it.uid)})'>摘要/详情</button><a class="btn-xs" href="${esc(it.link)}" target="_blank">原文 ↗</a></div>
-        </article>`;
-    }
-    const catCls = it.category === 'hardware' ? 'hw' : (it.category === 'arxiv' ? 'arxiv' : (it.category === 'env' ? 'env' : ''));
-    const z = it.zh || {};
-    const url = it.doi && it.category !== 'arxiv' ? `https://doi.org/${encodeURIComponent(it.doi)}` : (it.url || '#');
-    const liked = !!marks.liked[it.uid];
-    return `
-      <article class="list-card">
-        <div class="meta-row">
-          <span class="seal ${catCls}">${esc(it.journal_short)}</span>
-          ${it.starred ? `<span class="chip star">★ ${it.score}</span>` : ''}
-          ${it.is_oa ? `<span class="chip oa">OA</span>` : ''}
-          <span class="date-pos">${esc(it.published_at)}</span>
+function renderGlance(a) {
+  const g = a.glance || {}, z = a.zh || {};
+  const rows = [];
+  const addRow = (cls, label, enTxt, zhTxt) => {
+    if (!enTxt && !zhTxt) return;
+    let body = '';
+    if (prefs.lang === 'en' || !zhTxt) body = hlNums(enTxt);
+    else if (prefs.lang === 'zh') body = hlNums(zhTxt);
+    else body = `${hlNums(zhTxt)}<span class="g-en-sub">${hlNums(enTxt)}</span>`;
+    rows.push(`<p class="g-row ${cls}"><span class="rh">${label}</span>${body}</p>`);
+  };
+  if (prefs.dens !== 'compact') addRow('g-p', '问题', g.problem, z.problem);
+  addRow('g-m', '方法', g.method, z.method);
+  if (prefs.dens !== 'compact') addRow('g-r', '结果', g.result, z.result);
+  if (!rows.length && (z.abstract || a.abstract)) {
+    addRow('g-m', '摘要', a.abstract ? a.abstract.slice(0, 320) : '', z.abstract);
+  }
+  return rows.join('');
+}
+
+function coloredAbsHtml(a) {
+  const g = a.glance || {}, z = a.zh || {}, sents = g.sents || [], roles = g.roles || {};
+  const zhSummary = [z.problem, z.method, z.result].filter(Boolean).join(' ') || z.abstract;
+  let en = '';
+  if (sents.length) {
+    en = sents.map((s, idx) => {
+      const c = roles.problem === idx ? 's-p' : (roles.method === idx ? 's-m' : (roles.result === idx ? 's-r' : ''));
+      return c ? `<span class="${c}">${hlNums(s)}</span>` : hlNums(s);
+    }).join(' ');
+  } else if (a.abstract) en = hlNums(a.abstract);
+  return (zhSummary ? `<p style="font-family:var(--sans);font-size:15px;line-height:1.58;color:var(--ink);font-weight:500;margin:0 0 10px">${hlNums(zhSummary)}</p>` : '') +
+         (en ? `<div class="abs-box">${en}</div>` : '<p class="empty-msg">该篇暂无完整英文摘要，请点下方打开出版商原文。</p>');
+}
+
+function openDetail(uid, isNews = false) {
+  const sheet = document.getElementById('sheet');
+  const body = document.getElementById('sheetBody');
+  const bd = sheet.querySelector('.sheet-backdrop');
+  body.classList.remove('anim');
+  body.style.transform = '';
+  body.style.opacity = '';
+  bd.style.opacity = '';
+  if (isNews) {
+    const n = state.data.news.find(x => x.uid === uid);
+    if (!n) return;
+    body.innerHTML = `
+      <div class="sheet-grip"></div>
+      <div class="folio"><span class="seal news">${esc(n.source_name)}</span><span class="grow"></span><span>${esc(n.published_at)}</span></div>
+      <h3 style="margin-top:10px">${esc(n.title_zh || n.title)}</h3>
+      ${n.title_zh ? `<p class="sub-en" style="-webkit-line-clamp:unset">${esc(n.title)}</p>` : ''}
+      <div class="abs-box" style="margin-top:12px">${esc(n.summary_zh || '')}${n.summary ? `<div style="margin-top:8px">${esc(n.summary)}</div>` : ''}</div>
+      <div class="links"><a class="primary" href="${esc(n.link)}" target="_blank" rel="noopener">打开原文 ↗</a><button onclick="closeSheet('down')">关闭</button></div>`;
+    sheet.classList.remove('hidden');
+    body.scrollTop = 0;
+    return;
+  }
+  const a = state.data.articles.find(x => x.uid === uid);
+  if (!a) return;
+  const g = a.glance || {}, z = a.zh || {};
+  const url = a.doi && a.category !== 'arxiv' ? `https://doi.org/${encodeURIComponent(a.doi)}` : (a.url || '#');
+  const extraLinks = [
+    g.html_url ? `<a href="${esc(g.html_url)}" target="_blank" rel="noopener">arXiv HTML ↗</a>` : '',
+    ...(g.code || []).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">开源代码 ↗</a>`),
+    ...(g.project || []).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">项目主页 ↗</a>`),
+  ].filter(Boolean).join('');
+  body.innerHTML = `
+    <div class="sheet-grip"></div>
+    <div class="folio"><span class="seal">${esc(a.journal_short)}</span><span>${esc(a.published_at)}</span><span class="grow"></span>${a.doi ? `<span>${esc(a.doi)}</span>` : ''}</div>
+    <h3 style="margin-top:10px">${esc(z.title || a.title)}</h3>
+    ${z.title ? `<p class="sub-en" style="-webkit-line-clamp:unset;margin-bottom:8px">${esc(a.title)}</p>` : ''}
+    <div class="byline" style="white-space:normal;margin-bottom:6px">${esc(a.authors || '未知作者')}</div>
+    <div class="legend"><span style="background:var(--ochre-soft);color:var(--ochre)">问题</span><span style="background:var(--red-soft);color:var(--red)">方法</span><span style="text-decoration:underline">结果</span></div>
+    ${coloredAbsHtml(a)}
+    <div class="links">
+      <a class="primary" href="${esc(url)}" target="_blank" rel="noopener">原文 ↗</a>
+      ${a.doi ? `<button onclick='navigator.clipboard?.writeText(${JSON.stringify(a.doi)});showToast("已复制 DOI")'>复制DOI</button>` : ''}
+      ${a.oa_url ? `<a href="${esc(a.oa_url)}" target="_blank" rel="noopener">PDF</a>` : ''}
+      <button onclick="closeSheet('down')">关闭</button>
+    </div>
+    ${extraLinks ? `<div class="links-extra">${extraLinks}</div>` : ''}`;
+  sheet.classList.remove('hidden');
+  body.scrollTop = 0;
+}
+function closeSheet(dir = 'down') {
+  const sheet = document.getElementById('sheet');
+  const body = document.getElementById('sheetBody');
+  const bd = sheet.querySelector('.sheet-backdrop');
+  if (sheet.classList.contains('hidden')) return;
+  body.classList.add('anim');
+  if (dir === 'left') { body.style.transform = 'translateX(-110%) rotate(-3deg)'; body.style.opacity = '0'; }
+  else if (dir === 'right') { body.style.transform = 'translateX(110%) rotate(3deg)'; body.style.opacity = '0'; }
+  else { body.style.transform = 'translateY(105%)'; body.style.opacity = '0'; }
+  bd.style.opacity = '0';
+  clearTimeout(closeSheet._t);
+  closeSheet._t = setTimeout(() => {
+    sheet.classList.add('hidden');
+    body.classList.remove('anim');
+    body.style.transform = '';
+    body.style.opacity = '';
+    bd.style.opacity = '';
+  }, 220);
+}
+
+function renderDeckCard(a, idx, total) {
+  const catCls = a.category === 'hardware' ? 'hw' : (a.category === 'arxiv' ? 'arxiv' : (a.category === 'env' ? 'env' : ''));
+  const g = a.glance || {};
+  const url = a.doi && a.category !== 'arxiv' ? `https://doi.org/${encodeURIComponent(a.doi)}` : (a.url || '#');
+  const liked = !!marks.liked[a.uid], skipped = !!marks.skipped[a.uid];
+  const kinds = (g.kinds || []).map(k => `<span class="kind">${esc(k)}</span>`).join('');
+  const tags = (a.matched_tags || []).slice(0, 4).map(t => `<span class="fact tag">${esc(t)}</span>`).join('');
+  const linksFacts = [
+    a.doi ? `<span class="fact">DOI</span>` : '',
+    ...(g.code || []).map(() => `<span class="fact">Code</span>`),
+  ].join('');
+
+  return `
+    <section class="card" data-idx="${idx}" ondblclick='dblLike(event, ${JSON.stringify(a.uid)})'>
+      <div class="card-split">
+        <div class="card-body">
+          <div class="folio">
+            <span class="seal ${catCls}">${esc(a.journal_short)}</span>
+            <span class="no">${idx + 1}/${total}</span>
+            <span>${esc((a.published_at || '').slice(0, 10))}</span>
+            <span class="grow"></span>
+            ${a.starred ? `<span class="star-tag">★ ${a.score}</span>` : ''}
+            ${a.is_oa ? `<span class="oa-tag">OA</span>` : ''}
+          </div>
+          ${g.name || kinds ? `<div class="kick">${g.name ? `<span class="name">${esc(g.name)}</span>` : ''}${kinds}</div>` : ''}
+          ${renderTitle(a)}
+          <div class="glance">${renderGlance(a)}</div>
+          <div class="meta">
+            ${a.authors ? `<div class="byline">${esc(a.authors)}</div>` : ''}
+            ${tags || linksFacts ? `<div class="facts">${tags}${linksFacts}</div>` : ''}
+          </div>
         </div>
-        ${titleBlock(it.title, z.title)}
-        <div class="byline">${esc(it.authors || '')}</div>
-        <div class="pmr-stack">${pmrHtml(it)}</div>
-        <div class="list-ops">
-          <button class="btn-xs ${liked ? 'on' : ''}" onclick='toggleMark("liked", ${JSON.stringify(it.uid)}, event)'>${liked ? '♥ 已收藏' : '♡ 收藏'}</button>
-          <button class="btn-xs" onclick='toggleMark("skipped", ${JSON.stringify(it.uid)}, event)'>✕ 跳过</button>
-          <button class="btn-xs" onclick='openDetail(${JSON.stringify(it.uid)})'>详读全文</button>
-          <a class="btn-xs" href="${esc(it.oa_url || url)}" target="_blank">${it.oa_url ? 'PDF' : '原文'} ↗</a>
+        <div class="col-right">
+          <div class="folio"><span>完整摘要对照（问题 / 方法 / 结果）</span></div>
+          ${coloredAbsHtml(a)}
+        </div>
+      </div>
+      <div class="actions">
+        <button class="${liked ? 'on like' : ''}" onclick='toggleMark("liked", ${JSON.stringify(a.uid)}, event)'>
+          <svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.8-9.3-9.2C1.2 7.5 4 4.2 7.4 4.5c2 .2 3.6 1.4 4.6 3 1-1.6 2.6-2.8 4.6-3 3.4-.3 6.2 3 4.7 6.8-1.8 4.4-9.3 9.2-9.3 9.2z"/></svg>
+          <span>${liked ? '已收藏' : '收藏'}</span>
+        </button>
+        <button class="${skipped ? 'on skip' : ''}" onclick='toggleMark("skipped", ${JSON.stringify(a.uid)}, event)'>
+          <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          <span>跳过</span>
+        </button>
+        <button onclick='openDetail(${JSON.stringify(a.uid)})'>
+          <svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="1.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4.5"/></svg>
+          <span>详读</span>
+        </button>
+        <a href="${esc(a.oa_url || url)}" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 14L20 4M19 14v5a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19.5v-12A1.5 1.5 0 0 1 5.5 6h5"/></svg>
+          <span>${a.oa_url ? 'PDF' : '原文'}</span>
+        </a>
+      </div>
+    </section>`;
+}
+
+function renderListItems(items) {
+  return `<div class="list-feed">${items.slice(0, state.limit).map(a => {
+    const catCls = a.category === 'hardware' ? 'hw' : (a.category === 'arxiv' ? 'arxiv' : (a.category === 'env' ? 'env' : ''));
+    const z = a.zh || {};
+    const url = a.doi && a.category !== 'arxiv' ? `https://doi.org/${encodeURIComponent(a.doi)}` : (a.url || '#');
+    const liked = !!marks.liked[a.uid];
+    return `
+      <article class="l-card">
+        <div class="folio" style="border-bottom:1px solid var(--rule)">
+          <span class="seal ${catCls}">${esc(a.journal_short)}</span>
+          ${a.starred ? `<span class="star-tag">★ ${a.score}</span>` : ''}
+          ${a.is_oa ? `<span class="oa-tag">OA</span>` : ''}
+          <span class="grow"></span><span>${esc(a.published_at)}</span>
+        </div>
+        <h3>${esc(prefs.lang !== 'en' && z.title ? z.title : a.title)}</h3>
+        ${prefs.lang === 'bi' && z.title ? `<div class="byline" style="white-space:normal">${esc(a.title)}</div>` : ''}
+        <div class="glance" style="overflow:visible">${renderGlance(a)}</div>
+        <div class="l-ops">
+          <button class="btn-xs ${liked ? 'on' : ''}" onclick='toggleMark("liked", ${JSON.stringify(a.uid)}, event)'>${liked ? '♥ 已收藏' : '♡ 收藏'}</button>
+          <button class="btn-xs" onclick='toggleMark("skipped", ${JSON.stringify(a.uid)}, event)'>✕ 跳过</button>
+          <button class="btn-xs" onclick='openDetail(${JSON.stringify(a.uid)})'>详读</button>
+          <a class="btn-xs" href="${esc(a.oa_url || url)}" target="_blank" rel="noopener">${a.oa_url ? 'PDF' : '原文'} ↗</a>
         </div>
       </article>`;
-  }).join('');
-  const moreBtn = items.length > visible.length ? `<div style="text-align:center;padding:12px"><button class="pill-btn active" onclick="loadMore()">加载更多 (${visible.length}/${items.length})</button></div>` : '';
-  return `<div class="list-wrap">${rows}${moreBtn}</div>`;
+  }).join('')}${items.length > state.limit ? `<button class="pill-mini on" style="align-self:center;padding:8px 18px" onclick="state.limit+=40;renderFeed(true)">加载更多 (${state.limit}/${items.length})</button>` : ''}</div>`;
 }
 
-function updateMastCounter() {
-  const total = state.items.length;
-  const cur = total ? Math.min(state.activeIdx + 1, total) : 0;
-  document.getElementById('mastSub').textContent = prefs.view === 'deck' && total ? `${cur} / ${total} 篇` : `共 ${total} 篇`;
-}
-
-function render(keepScroll = false) {
-  document.body.dataset.theme = prefs.theme;
-  document.body.classList.toggle('deck-active', prefs.view === 'deck');
-  document.getElementById('viewBtn').textContent = prefs.view === 'deck' ? '📃 列表' : '📱 刷卡';
-
-  [['modeSeg', state.mode], ['langSeg', prefs.lang], ['densSeg', prefs.dens], ['themeSeg', prefs.theme]].forEach(([id, val]) => {
-    document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('active', b.dataset.val === val));
-  });
-  document.querySelectorAll('#tabbar .tb-item').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
-
-  const vp = document.getElementById('deckViewport');
-  const prevScroll = keepScroll && vp ? vp.scrollTop : 0;
-
+function renderFeed(keepScroll = false) {
+  const vf = document.getElementById('view-feed');
+  const box = document.getElementById('feedBox');
   const items = getFiltered();
   state.items = items;
-  const stage = document.getElementById('stage');
+
+  document.getElementById('btnChannel').textContent = CH_NAMES[state.channel] || '频道';
+  document.getElementById('btnView').textContent = prefs.view === 'deck' ? '列表' : '刷卡';
+  vf.classList.toggle('deck-mode', prefs.view === 'deck');
+  box.className = prefs.view === 'deck' ? 'feed' : '';
+
+  const prevScroll = keepScroll ? box.scrollTop : 0;
   if (!items.length) {
-    stage.innerHTML = `<div class="empty-box"><p>当前条件下暂无条目</p><button class="pill-btn active" onclick="openSheet('filterSheet')">调整筛选 / 频道</button></div>`;
-    updateMastCounter();
+    box.innerHTML = `<div class="empty-msg"><p>当前频道下暂无符合条件的新论文</p><button class="pill-mini on" onclick="switchTab('settings')">去筛选 / 切换频道</button></div>`;
+    document.getElementById('feedCounter').textContent = '0/0';
     return;
   }
 
-  stage.innerHTML = prefs.view === 'deck' ? renderDeck(items) : renderList(items);
+  if (prefs.view === 'list') {
+    if (ioObs) ioObs.disconnect();
+    box.innerHTML = renderListItems(items);
+    document.getElementById('feedCounter').textContent = `${items.length} 篇`;
+    if (keepScroll) vf.scrollTop = prevScroll;
+    return;
+  }
 
-  if (prefs.view === 'deck') {
-    const newVp = document.getElementById('deckViewport');
-    if (keepScroll && prevScroll > 0) newVp.scrollTop = prevScroll;
-    if (ioObserver) ioObserver.disconnect();
-    ioObserver = new IntersectionObserver(entries => {
-      for (const en of entries) {
-        if (en.isIntersecting && en.intersectionRatio >= 0.6) {
-          const i = Number(en.target.dataset.idx);
-          if (!Number.isNaN(i) && i !== state.activeIdx) {
-            state.activeIdx = i;
-            updateMastCounter();
-            buzz(6);
-            if (i >= state.limit - 3 && state.limit < state.items.length) loadMore();
+  const visible = items.slice(0, state.limit);
+  const moreSlide = items.length > visible.length
+    ? `<section class="card"><div class="empty-msg" style="margin:auto"><p>已刷完前 ${visible.length} / ${items.length} 篇</p><button class="pill-mini on" onclick="state.limit+=40;renderFeed(true)">继续加载下一批 →</button></div></section>`
+    : '';
+  box.innerHTML = visible.map((a, i) => renderDeckCard(a, i, items.length)).join('') + moreSlide;
+  if (keepScroll && prevScroll > 0) box.scrollTop = prevScroll;
+
+  if (ioObs) ioObs.disconnect();
+  ioObs = new IntersectionObserver(entries => {
+    for (const en of entries) {
+      if (en.isIntersecting && en.intersectionRatio >= 0.65) {
+        const i = Number(en.target.dataset.idx);
+        if (!Number.isNaN(i)) {
+          state.activeIdx = i;
+          document.getElementById('feedCounter').textContent = `${i + 1}/${items.length}`;
+          if (i >= state.limit - 3 && state.limit < items.length) {
+            state.limit += 40;
+            renderFeed(true);
           }
         }
       }
-    }, { root: newVp, threshold: 0.6 });
-    newVp.querySelectorAll('.snap-slide[data-idx]').forEach(el => ioObserver.observe(el));
-  }
-  updateMastCounter();
+    }
+  }, { root: box, threshold: 0.65 });
+  box.querySelectorAll('.card[data-idx]').forEach(el => ioObs.observe(el));
+  document.getElementById('feedCounter').textContent = `${Math.min(state.activeIdx + 1, items.length)}/${items.length}`;
 }
 
-function stepDeckBy(delta) {
-  const vp = document.getElementById('deckViewport');
-  if (!vp) return;
-  const h = vp.clientHeight;
-  const target = Math.max(0, Math.min(state.items.length - 1, state.activeIdx + delta));
-  vp.scrollTo({ top: target * h, behavior: 'smooth' });
+function renderLibrary() {
+  const el = document.getElementById('libList');
+  document.querySelectorAll('#libTabs button').forEach(b => b.classList.toggle('on', b.dataset.k === state.libTab));
+  if (state.libTab === 'news') {
+    const arr = state.data.news || [];
+    el.innerHTML = arr.length ? arr.map(n => `
+      <article class="l-card">
+        <div class="folio" style="border-bottom:1px solid var(--rule)"><span class="seal news">${esc(n.source_name)}</span><span class="grow"></span><span>${esc(n.published_at)}</span></div>
+        <h3>${esc(n.title_zh || n.title)}</h3>
+        ${n.title_zh ? `<div class="byline" style="white-space:normal">${esc(n.title)}</div>` : ''}
+        <div class="l-ops"><button class="btn-xs" onclick='openDetail(${JSON.stringify(n.uid)}, true)'>详情</button><a class="btn-xs" href="${esc(n.link)}" target="_blank">原文 ↗</a></div>
+      </article>`).join('') : '<div class="empty-msg">暂无新闻</div>';
+    return;
+  }
+  const map = state.libTab === 'liked' ? marks.liked : marks.skipped;
+  const arr = (state.data.articles || []).filter(a => map[a.uid]).sort((a, b) => (map[b.uid] || 0) - (map[a.uid] || 0));
+  el.innerHTML = arr.length ? arr.map(a => {
+    const z = a.zh || {}, url = a.doi && a.category !== 'arxiv' ? `https://doi.org/${encodeURIComponent(a.doi)}` : (a.url || '#');
+    return `
+      <article class="l-card">
+        <div class="folio" style="border-bottom:1px solid var(--rule)"><span class="seal">${esc(a.journal_short)}</span><span class="grow"></span><span>${esc(a.published_at)}</span></div>
+        <h3>${esc(z.title || a.title)}</h3>
+        <div class="l-ops">
+          <button class="btn-xs on" onclick='toggleMark(${JSON.stringify(state.libTab)}, ${JSON.stringify(a.uid)}, event)'>移除</button>
+          <button class="btn-xs" onclick='openDetail(${JSON.stringify(a.uid)})'>详读</button>
+          <a class="btn-xs" href="${esc(a.oa_url || url)}" target="_blank">${a.oa_url ? 'PDF' : '原文'} ↗</a>
+        </div>
+      </article>`;
+  }).join('') : `<div class="empty-msg">${state.libTab === 'liked' ? '还没有收藏论文，在刷卡页双击卡片或点 ♥ 即可收藏。' : '没有已跳过的论文。'}</div>`;
+}
+
+function syncSettingsUi() {
+  [['channelSeg', state.channel], ['langSeg', prefs.lang], ['densSeg', prefs.dens], ['themeSeg', prefs.theme]].forEach(([id, v]) => {
+    document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('on', b.dataset.val === v));
+  });
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  if (tab === 'library' || tab === 'settings') {
+    state.activeView = tab;
+  } else {
+    state.activeView = 'feed';
+    state.channel = tab;
+    state.activeIdx = 0;
+    state.limit = 40;
+  }
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + state.activeView));
+  if (state.activeView === 'feed') renderFeed();
+  else if (state.activeView === 'library') renderLibrary();
+  else syncSettingsUi();
 }
 
 async function init() {
+  applyTheme();
   const res = await fetch('data.json', { cache: 'no-store' });
   const d = await res.json();
   state.data = d;
 
   const sel = document.getElementById('journalSelect');
-  d.sources.forEach(s => {
-    const opt = document.createElement('option');
-    opt.value = s.key;
-    opt.textContent = s.label;
-    sel.appendChild(opt);
+  (d.sources || []).forEach(s => {
+    if (s.key.includes('_Env')) return;
+    const o = document.createElement('option');
+    o.value = s.key; o.textContent = s.label;
+    sel.appendChild(o);
   });
+  document.getElementById('statsFoot').textContent =
+    `最近抓取：${d.generated_at} ｜ 累计 ${d.stats.total_articles} 篇（推荐 ${d.stats.starred_articles} 篇）`;
 
-  document.getElementById('viewBtn').addEventListener('click', () => {
+  document.getElementById('tabbar').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (b) switchTab(b.dataset.tab);
+  });
+  document.getElementById('btnChannel').addEventListener('click', () => {
+    const idx = CH_ORDER.indexOf(state.channel);
+    state.channel = CH_ORDER[(idx + 1) % CH_ORDER.length];
+    state.activeIdx = 0; state.limit = 40;
+    renderFeed();
+    showToast('已切到：' + CH_NAMES[state.channel]);
+  });
+  document.getElementById('btnView').addEventListener('click', () => {
     prefs.view = prefs.view === 'deck' ? 'list' : 'deck';
     savePrefs();
-    state.activeIdx = 0;
-    render();
+    renderFeed();
   });
-  document.getElementById('filterBtn').addEventListener('click', () => openSheet('filterSheet'));
-  document.getElementById('tabbar').addEventListener('click', e => {
-    const b = e.target.closest('.tb-item');
-    if (!b) return;
-    state.mode = b.dataset.mode;
-    state.activeIdx = 0;
-    state.limit = 45;
-    render();
+  document.getElementById('libTabs').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    state.libTab = b.dataset.k; renderLibrary();
   });
-  document.getElementById('modeSeg').addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    state.mode = b.dataset.val;
-    state.activeIdx = 0;
-    state.limit = 45;
-    render();
+  document.getElementById('channelSeg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    state.channel = b.dataset.val; syncSettingsUi(); switchTab(CH_ORDER.includes(state.channel) && (state.channel === 'star' || state.channel === 'env' || state.channel === 'hw_ax') ? state.channel : 'star');
+    state.channel = b.dataset.val; renderFeed();
   });
-  [['langSeg', 'lang'], ['densSeg', 'dens'], ['themeSeg', 'theme']].forEach(([id, key]) => {
+  [['langSeg', 'lang'], ['densSeg', 'dens'], ['themeSeg', 'theme']].forEach(([id, k]) => {
     document.getElementById(id).addEventListener('click', e => {
-      const b = e.target.closest('button');
-      if (!b) return;
-      prefs[key] = b.dataset.val;
-      savePrefs();
-      render(true);
+      const b = e.target.closest('button'); if (!b) return;
+      prefs[k] = b.dataset.val; savePrefs(); applyTheme(); syncSettingsUi();
     });
   });
   document.getElementById('hideSkipped').checked = !!prefs.hideSkipped;
-  document.getElementById('hideSkipped').addEventListener('change', e => {
-    prefs.hideSkipped = e.target.checked; savePrefs(); state.activeIdx = 0; render();
-  });
+  document.getElementById('hideSkipped').addEventListener('change', e => { prefs.hideSkipped = e.target.checked; savePrefs(); });
   document.getElementById('searchBox').addEventListener('input', e => {
-    state.q = e.target.value; state.activeIdx = 0; render();
+    state.q = e.target.value;
+    document.getElementById('btnApplyFilter').textContent = `查看匹配论文 (${getFiltered().length} 篇) →`;
   });
   document.getElementById('journalSelect').addEventListener('change', e => {
-    state.journal = e.target.value; state.activeIdx = 0; render();
+    state.journal = e.target.value;
+    document.getElementById('btnApplyFilter').textContent = `查看匹配论文 (${getFiltered().length} 篇) →`;
+  });
+  document.getElementById('btnApplyFilter').addEventListener('click', () => {
+    const ch = state.channel;
+    switchTab(ch === 'star' || ch === 'env' || ch === 'hw_ax' ? ch : 'star');
+    state.channel = ch;
+    renderFeed();
   });
 
   window.addEventListener('keydown', e => {
-    if (prefs.view !== 'deck') return;
+    if (state.activeView !== 'feed' || prefs.view !== 'deck') return;
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
-    if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); stepDeckBy(1); }
-    if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); stepDeckBy(-1); }
+    const box = document.getElementById('feedBox');
+    if (e.key === 'ArrowDown' || e.key === 'j') {
+      e.preventDefault();
+      box.scrollTo({ top: Math.min(state.items.length - 1, state.activeIdx + 1) * box.clientHeight, behavior: 'smooth' });
+    }
+    if (e.key === 'ArrowUp' || e.key === 'k') {
+      e.preventDefault();
+      box.scrollTo({ top: Math.max(0, state.activeIdx - 1) * box.clientHeight, behavior: 'smooth' });
+    }
   });
 
-  render();
+  (function bindSheetGestures() {
+    const sb = document.getElementById('sheetBody');
+    const bd = document.querySelector('#sheet .sheet-backdrop');
+    let sx = 0, sy = 0, sTop = 0, mode = ''; // '' | 'x' | 'y'
+    sb.addEventListener('touchstart', e => {
+      if (!e.touches.length) return;
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+      sTop = sb.scrollTop;
+      mode = '';
+      sb.classList.remove('anim');
+    }, { passive: true });
+    sb.addEventListener('touchmove', e => {
+      if (!e.touches.length) return;
+      const dx = e.touches[0].clientX - sx;
+      const dy = e.touches[0].clientY - sy;
+      if (!mode) {
+        if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.25) mode = 'x';
+        else if (sTop <= 2 && dy > 10 && Math.abs(dy) > Math.abs(dx)) mode = 'y';
+      }
+      if (mode === 'x') {
+        e.preventDefault();
+        sb.style.transform = `translateX(${dx}px) rotate(${(dx * 0.015).toFixed(2)}deg)`;
+        const ratio = Math.max(0.2, 1 - Math.abs(dx) / 360);
+        sb.style.opacity = String(ratio);
+        bd.style.opacity = String(ratio);
+      } else if (mode === 'y' && dy > 0) {
+        e.preventDefault();
+        sb.style.transform = `translateY(${dy}px)`;
+        const ratio = Math.max(0.25, 1 - dy / 420);
+        bd.style.opacity = String(ratio);
+      }
+    }, { passive: false });
+    sb.addEventListener('touchend', e => {
+      if (!mode || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - sx;
+      const dy = e.changedTouches[0].clientY - sy;
+      if (mode === 'x' && Math.abs(dx) > 75) {
+        buzz(8);
+        closeSheet(dx < 0 ? 'left' : 'right');
+      } else if (mode === 'y' && dy > 80) {
+        buzz(8);
+        closeSheet('down');
+      } else {
+        sb.classList.add('anim');
+        sb.style.transform = '';
+        sb.style.opacity = '';
+        bd.style.opacity = '';
+      }
+      mode = '';
+    }, { passive: true });
+  })();
+
+  renderFeed();
 }
 init();
 </script>
