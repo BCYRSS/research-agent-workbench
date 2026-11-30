@@ -8,7 +8,9 @@ sentences, method name, paper type tags, and code/project URLs.
 from __future__ import annotations
 
 import re
+from html.parser import HTMLParser
 from typing import Any
+from urllib.parse import urljoin
 
 _ABBR = re.compile(r"(?:\b(?:e\.g|i\.e|et al|vs|cf|Fig|Eq|Sec|approx|resp|No|Vol|etc)\.)$", re.I)
 _SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9(\"'\[])")
@@ -203,3 +205,47 @@ def analyze(title: str, abstract: str, comment: str | None = None) -> dict[str, 
         "project": project[:2],
         "code_soon": code_soon and not code,
     }
+
+
+class _ArxivFigParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.stack: list[tuple[str, str]] = []
+        self.fig_depth: int | None = None
+        self.fig_img: str | None = None
+        self.first_img: str | None = None
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        a = dict(attrs)
+        cls = a.get("class") or ""
+        self.stack.append((tag, cls))
+        depth = len(self.stack)
+        if tag == "figure" and "ltx_figure" in cls and "ltx_table" not in cls and self.fig_img is None:
+            self.fig_depth = depth
+        if tag == "img" and a.get("src"):
+            src = a["src"]
+            if not src.lower().endswith(".svg"):
+                if self.fig_depth is not None and self.fig_img is None:
+                    self.fig_img = src
+                if self.first_img is None and "ltx_graphics" in cls:
+                    self.first_img = src
+        if tag == "img":
+            self.stack.pop()
+
+    def handle_endtag(self, tag: str) -> None:
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i][0] == tag:
+                if self.fig_depth is not None and (i + 1) <= self.fig_depth:
+                    self.fig_depth = None
+                del self.stack[i:]
+                return
+
+
+def extract_arxiv_fig_url(html_text: str, base_url: str) -> str:
+    p = _ArxivFigParser()
+    try:
+        p.feed(html_text[:1_500_000])
+    except Exception:
+        pass
+    rel = p.fig_img or p.first_img
+    return urljoin(base_url, rel) if rel else ""

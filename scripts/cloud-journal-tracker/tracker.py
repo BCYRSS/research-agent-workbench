@@ -11,6 +11,7 @@ import html
 import json
 import os
 import re
+import shutil
 import sqlite3
 import sys
 import threading
@@ -109,6 +110,31 @@ def reconstruct_openalex_abstract(inv: dict[str, list[int]] | None) -> str:
     return " ".join(w for _, w in words)
 
 
+def _looks_like_author_list(s: str) -> bool:
+    txt = re.sub(r"\s+", " ", (s or "").strip())
+    if not txt or len(txt) > 900:
+        return False
+    low = f" {txt.lower()} "
+    prose_markers = (
+        " the ", " we ", " this ", " here ", " study ", " results ", " method ",
+        " propose ", " proposed ", " show ", " shows ", " showed ", " demonstrate ",
+        " demonstrates ", " demonstrated ", " investigate ", " investigated ", " present ",
+        " presents ", " presented ", " developed ", " develop ", " synthesis ", " synthesized ",
+        " was ", " were ", " is ", " are ", " has ", " have ", " had ", " can ", " could ",
+        " with ", " using ", " based ", " through ", " between ", " into ", " from ",
+        " for ", " in ", " of ", " to ", " by ", " on ", " at ", " that ", " which ",
+        " abstract ", " background ", " objective ", " conclusion ", " summary ",
+        " review ", " commentary ", " analysis ", " evaluation ", " assessment ",
+    )
+    if any(m in low for m in prose_markers):
+        return False
+    if re.search(r"[a-z]{2,}\.\s", txt):
+        return False
+    if txt.count(",") >= 1 or txt.endswith("et al.") or " et al." in low:
+        return True
+    return len(txt) <= 65 and len(txt.split()) <= 6 and not txt.endswith((".", "?", "!"))
+
+
 def parse_rss_feed(xml_bytes: bytes) -> list[dict[str, str]]:
     root = ET.fromstring(xml_bytes)
     tag_low = root.tag.lower()
@@ -133,11 +159,21 @@ def parse_rss_feed(xml_bytes: bytes) -> list[dict[str, str]]:
             pub = parse_date(find_child_text(el, ("pubdate", "date", "published", "updated")))
             doi = normalize_doi(find_child_text(el, ("doi", "identifier"))) or extract_doi_from_url(link)
             if title:
-                desc = re.sub(r"^Publication date:.*?Author\(s\):[^\.]*\.?\s*", "", desc).strip()
+                auth = ""
+                m_auth = re.search(r"Author\(s\):\s*(.+)$", desc, flags=re.I)
+                if m_auth:
+                    auth = m_auth.group(1).strip().rstrip(".")
+                    desc = desc[: m_auth.start()].strip()
+                desc = re.sub(r"^Publication date:.*?(?:\.|$)\s*", "", desc).strip()
+                if _looks_like_author_list(desc):
+                    if not auth:
+                        auth = desc
+                    desc = ""
                 items.append({
                     "title": title,
                     "link": link,
                     "abstract": desc,
+                    "authors": auth,
                     "published_at": pub,
                     "doi": doi,
                 })
@@ -319,6 +355,7 @@ def fetch_one_journal(j: dict[str, Any], api_key: str) -> tuple[str, list[dict[s
                 merge_item({
                     "doi": r["doi"],
                     "title": r["title"],
+                    "authors": r.get("authors", ""),
                     "published_at": r["published_at"],
                     "abstract": r["abstract"],
                     "url": r["link"] or (f"https://doi.org/{r['doi']}" if r["doi"] else ""),
@@ -453,7 +490,7 @@ def _zhipu_translate_batch(texts: list[str], api_key: str, model: str) -> list[s
         except urllib.error.HTTPError as exc:
             err_body = exc.read().decode("utf-8", errors="ignore")[:160]
             print(f"[WARN] Zhipu ({m_name}) HTTP {exc.code}: {err_body}", file=sys.stderr, flush=True)
-            if exc.code in (401, 403, 429):
+            if exc.code in (401, 403):
                 break
         except Exception as exc:
             print(f"[WARN] Zhipu ({m_name}) failed: {exc}", file=sys.stderr, flush=True)
@@ -796,10 +833,112 @@ def run() -> dict[str, int]:
             print(f"[WARN] News failed for {nf['key']}: {exc}", file=sys.stderr, flush=True)
 
     conn.commit()
+    cache_article_figures(conn, out_dir, now_str[:10])
     export_all(conn, cfg, out_dir, now_str)
     conn.close()
     elapsed = round(time.monotonic() - t0, 2)
     return {"new_articles": new_articles, "updated_abstracts": updated_abstracts, "new_news": new_news, "elapsed_sec": elapsed}
+
+
+def _download_fig(img_url: str, dest_stem: Path) -> str:
+    if not img_url:
+        return ""
+    try:
+        req = urllib.request.Request(img_url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            ctype = (resp.headers.get("Content-Type") or "").lower()
+            data = resp.read(2_600_000)
+        if len(data) < 3072 or len(data) > 2_500_000:
+            return ""
+        ext = ""
+        if "png" in ctype or img_url.lower().split("?")[0].endswith(".png"):
+            ext = "png"
+        elif "webp" in ctype or img_url.lower().split("?")[0].endswith(".webp"):
+            ext = "webp"
+        elif "jpeg" in ctype or "jpg" in ctype or img_url.lower().split("?")[0].endswith((".jpg", ".jpeg")):
+            ext = "jpg"
+        if not ext:
+            return ""
+        out_path = dest_stem.with_suffix(f".{ext}")
+        out_path.write_bytes(data)
+        return f"figs/{out_path.name}"
+    except Exception:
+        return ""
+
+
+def cache_article_figures(
+    conn: sqlite3.Connection, out_dir: Path, today_str: str, max_fetch: int = 25, budget_sec: float = 25.0
+) -> int:
+    figs_dir = out_dir / "figs"
+    figs_dir.mkdir(parents=True, exist_ok=True)
+    deadline = time.monotonic() + budget_sec
+    rows = conn.execute(
+        """
+        SELECT uid, category, journal_key, doi, url, oa_url, extra_json
+        FROM articles
+        WHERE published_at <= ?
+          AND (category = 'arxiv' OR journal_key = 'NComms' OR oa_url LIKE '%arxiv.org%')
+        ORDER BY (CASE WHEN category='arxiv' THEN 0 ELSE 1 END), published_at DESC, score DESC
+        LIMIT 80
+        """,
+        (today_str,),
+    ).fetchall()
+
+    cached = 0
+    for uid, cat, jkey, doi, url, oa_url, ex_raw in rows:
+        if cached >= max_fetch or time.monotonic() > deadline:
+            break
+        try:
+            ex = json.loads(ex_raw or "{}")
+        except Exception:
+            ex = {}
+        if ex.get("fig") or ex.get("fig_tried"):
+            continue
+
+        img_url = ""
+        arx_m = re.search(r"arxiv\.org/(?:abs|pdf|html)/([^\s/?#]+)", f"{url or ''} {oa_url or ''}", flags=re.I)
+        if arx_m:
+            arx_id = re.sub(r"(\.pdf|v\d+)$", "", arx_m.group(1), flags=re.I)
+            html_u = f"https://arxiv.org/html/{arx_id}"
+            try:
+                req = urllib.request.Request(html_u, headers={"User-Agent": UA})
+                with urllib.request.urlopen(req, timeout=8) as r:
+                    final_u = r.geturl()
+                    raw_html = r.read(1_600_000).decode("utf-8", "ignore")
+                img_url = glance.extract_arxiv_fig_url(raw_html, final_u)
+            except Exception:
+                img_url = ""
+        elif jkey == "NComms" and (doi or url):
+            art_u = url if "nature.com" in (url or "") else f"https://doi.org/{doi}"
+            try:
+                raw_html = http_get_bytes(art_u, timeout=8)[:650_000].decode("utf-8", "ignore")
+                m_fig = re.search(
+                    r'(https://media\.springernature\.com/[^"\'\s<>]+_Fig1_HTML\.(?:png|jpg|webp))',
+                    raw_html,
+                    flags=re.I,
+                )
+                if m_fig:
+                    img_url = m_fig.group(1)
+                else:
+                    m_og = re.search(
+                        r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)',
+                        raw_html,
+                        flags=re.I,
+                    )
+                    if m_og and "rss.png" not in m_og.group(1) and "springernature.com" in m_og.group(1):
+                        img_url = m_og.group(1)
+            except Exception:
+                img_url = ""
+
+        stem = figs_dir / hashlib.sha1(uid.encode("utf-8")).hexdigest()[:16]
+        fig_rel = _download_fig(img_url, stem) if img_url else ""
+        if fig_rel:
+            ex["fig"] = fig_rel
+            cached += 1
+        ex["fig_tried"] = True
+        conn.execute("UPDATE articles SET extra_json = ? WHERE uid = ?", (json.dumps(ex, ensure_ascii=False), uid))
+    conn.commit()
+    return cached
 
 
 def _norm_ws(s: str) -> str:
@@ -857,6 +996,7 @@ def row_to_article(r: sqlite3.Row, zh_map: dict[str, str] | None = None) -> dict
             "project": extra.get("project", []),
             "html_url": extra.get("html_url", ""),
         },
+        "fig": extra.get("fig", ""),
         "zh": zh_obj,
     }
 
@@ -879,8 +1019,9 @@ def export_all(conn: sqlite3.Connection, cfg: dict[str, Any], out_dir: Path, now
 
     # Collect prioritized English texts for cached translation (Zhipu primary -> MyMemory fallback)
     trans_queue: list[str] = []
-    starred_rows = [r for r in art_rows if r["starred"]]
-    for r in starred_rows[:60]:
+    fig_rows = [r for r in art_rows if '"fig":' in (r["extra_json"] or "")]
+    starred_rows = [r for r in art_rows if r["starred"] and r not in fig_rows]
+    for r in (fig_rows[:35] + starred_rows[:60]):
         trans_queue.append(r["title"])
         try:
             ex = json.loads(r["extra_json"] or "{}") if "extra_json" in r.keys() else {}
@@ -901,7 +1042,13 @@ def export_all(conn: sqlite3.Connection, cfg: dict[str, Any], out_dir: Path, now
 
     zh_map = translate_and_cache(conn, trans_queue, now_str, max_new=240)
 
-    articles = [row_to_article(r, zh_map) for r in art_rows]
+    jname_map = {j["key"]: j["name"] for j in cfg["journals"]}
+    jname_map["ARXIV"] = "arXiv Robotics, Control & AI"
+    articles = []
+    for r in art_rows:
+        art = row_to_article(r, zh_map)
+        art["journal_name"] = jname_map.get(art["journal_key"], art["journal_short"])
+        articles.append(art)
     news = [
         {
             "uid": r["uid"],
@@ -919,7 +1066,7 @@ def export_all(conn: sqlite3.Connection, cfg: dict[str, Any], out_dir: Path, now
         for r in news_rows
     ]
 
-    sources = [{"key": j["key"], "label": f"{j['short_name']} ({j['category']})"} for j in cfg["journals"]]
+    sources = [{"key": j["key"], "label": f"{j['name']} ({j['short_name']})"} for j in cfg["journals"]]
     if cfg.get("arxiv", {}).get("enabled"):
         sources.append({"key": "ARXIV", "label": "arXiv (机器人/控制/视觉/传感)"})
     sources += [{"key": n["key"], "label": n["name"]} for n in cfg["news_feeds"]]
@@ -938,9 +1085,13 @@ def export_all(conn: sqlite3.Connection, cfg: dict[str, Any], out_dir: Path, now
     }
     (out_dir / "data.json").write_text(json.dumps(data_payload, ensure_ascii=False, indent=2), encoding="utf-8")
     (out_dir / "index.html").write_text(TEMPLATE_HTML.read_text(encoding="utf-8"), encoding="utf-8")
+    for asset_name in ("stylekit-bridge.js", "stylekit-themes.json"):
+        asset_src = TEMPLATE_HTML.parent / asset_name
+        if asset_src.is_file():
+            shutil.copy2(asset_src, out_dir / asset_name)
     manifest = {
-        "name": "科研文献雷达 · PaperScroll",
-        "short_name": "文献雷达",
+        "name": "期刊日报",
+        "short_name": "期刊日报",
         "start_url": "./index.html",
         "display": "standalone",
         "background_color": "#f6f8f7",

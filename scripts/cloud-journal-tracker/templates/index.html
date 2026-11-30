@@ -10,9 +10,9 @@
   <meta name="theme-color" content="#F3EEE4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#15130F" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="manifest.webmanifest">
-  <title>PaperRadar · 科研文献雷达</title>
+  <title>期刊日报</title>
   <style>
-    /* Adapted from yanggoumao2/paperscroll (MIT License) */
+    /* Adapted from yanggoumao2/paperscroll & AnxForever/stylekit (MIT License) */
     :root {
       --paper: #F3EEE4;
       --paper-2: #EAE3D6;
@@ -32,20 +32,25 @@
       --blue-soft: rgba(29, 78, 216, 0.10);
       --cyan: #0E7490;
       --cyan-soft: rgba(14, 116, 144, 0.10);
+      --glass: rgba(255, 253, 248, 0.72);
+      --glass-hover: rgba(255, 253, 248, 0.90);
+      --glass-edge: rgba(211, 201, 183, 0.78);
+      --glass-hi: rgba(255, 255, 255, 0.92);
+      --glass-shadow: 0 6px 18px -4px rgba(28, 26, 22, 0.14), inset 0 1px 0 var(--glass-hi);
       --shadow: 0 1px 0 rgba(28,26,22,.04), 0 10px 30px -12px rgba(60,40,10,.22);
       --fs: 15.5px;
       --serif: "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
       --sans: -apple-system, BlinkMacSystemFont, "HarmonyOS Sans SC", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
       --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-      --tabbar: 56px;
-      --mast: 48px;
+      --mast: 50px;
       --safe-t: env(safe-area-inset-top, 0px);
       --safe-b: env(safe-area-inset-bottom, 0px);
       --ease: cubic-bezier(.2, .8, .2, 1);
     }
-    :root[data-theme="light"] {
-      --paper: #F6F8F7; --paper-2: #EBF0ED; --paper-3: #E0E7E3; --plate: #FFFFFF;
-      --ink: #1B2420; --ink-2: #3A4640; --muted: #5C6B64; --rule: #D5DFD9;
+    :root[data-theme="eink"] {
+      --paper: #F5F3EA; --paper-2: #E6E4DA; --paper-3: #D8D6CB; --plate: #FAF8F2;
+      --ink: #20211E; --ink-2: #3A3B36; --muted: #555750; --rule: #BAB9B0;
+      --glass: rgba(250, 248, 242, 0.75); --glass-edge: rgba(186, 185, 176, 0.85);
     }
     :root[data-theme="night"] {
       --paper: #15130F; --paper-2: #1E1B16; --paper-3: #29251E; --plate: #221E18;
@@ -55,10 +60,13 @@
       --green: #34D399; --green-soft: rgba(52,211,153,.14);
       --blue: #60A5FA; --blue-soft: rgba(96,165,250,.15);
       --cyan: #22D3EE; --cyan-soft: rgba(34,211,238,.15);
+      --glass: rgba(36, 31, 25, 0.72); --glass-hover: rgba(48, 42, 35, 0.90);
+      --glass-edge: rgba(255, 255, 255, 0.14); --glass-hi: rgba(255, 255, 255, 0.20);
+      --glass-shadow: 0 8px 22px -6px rgba(0, 0, 0, 0.55), inset 0 1px 0 var(--glass-hi);
       --shadow: 0 1px 0 rgba(0,0,0,.35), 0 18px 40px -18px rgba(0,0,0,.85);
     }
     @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="paper"]):not([data-theme="light"]) {
+      :root:not([data-theme="paper"]):not([data-theme="eink"]) {
         --paper: #15130F; --paper-2: #1E1B16; --paper-3: #29251E; --plate: #221E18;
         --ink: #EFE8DA; --ink-2: #CFC6B5; --muted: #8E8677; --rule: #36302A;
         --red: #E2573C; --red-soft: rgba(226, 87, 60, .16);
@@ -66,6 +74,9 @@
         --green: #34D399; --green-soft: rgba(52,211,153,.14);
         --blue: #60A5FA; --blue-soft: rgba(96,165,250,.15);
         --cyan: #22D3EE; --cyan-soft: rgba(34,211,238,.15);
+        --glass: rgba(36, 31, 25, 0.72); --glass-hover: rgba(48, 42, 35, 0.90);
+        --glass-edge: rgba(255, 255, 255, 0.14); --glass-hi: rgba(255, 255, 255, 0.20);
+        --glass-shadow: 0 8px 22px -6px rgba(0, 0, 0, 0.55), inset 0 1px 0 var(--glass-hi);
       }
     }
 
@@ -80,7 +91,6 @@
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
     }
-    /* Subtle tactile newsprint grain (pure CSS SVG data URI, zero network requests) */
     body::after {
       content: "";
       position: fixed;
@@ -92,50 +102,123 @@
     }
     button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
     .hidden { display: none !important; }
+    svg.ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    :root[data-stylekit] body::after { opacity: 0.018; }
+    :root[data-stylekit*="brutal"] .glass-btn,
+    :root[data-stylekit*="brutal"] .pop-menu,
+    :root[data-stylekit*="brutal"] .l-card,
+    :root[data-stylekit*="brutal"] .fab { border-radius: 3px; border-width: 1.5px; }
 
     #app { position: fixed; inset: 0; }
-    .view {
-      position: absolute;
-      inset: 0 0 calc(var(--tabbar) + var(--safe-b)) 0;
-      display: none;
-      overflow-y: auto;
-    }
+    .view { position: absolute; inset: 0; display: none; overflow-y: auto; }
     .view.active { display: block; }
     #view-feed.deck-mode { overflow: hidden; }
 
-    /* ===== Masthead ===== */
+    /* ===== Top Masthead & Glass Dropdown Menus ===== */
     .masthead {
       position: absolute;
-      z-index: 15;
+      z-index: 25;
       top: 0; left: 0; right: 0;
       height: calc(var(--mast) + var(--safe-t));
-      padding: var(--safe-t) 14px 0 18px;
+      padding: var(--safe-t) 14px 0 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: linear-gradient(var(--paper) 78%, transparent);
+      background: linear-gradient(var(--paper) 76%, transparent);
       pointer-events: none;
     }
     .masthead > * { pointer-events: auto; }
-    .mast-title { font-family: var(--serif); font-size: 21px; letter-spacing: -0.015em; line-height: 1; display: flex; align-items: baseline; gap: 7px; }
+    .mast-left { display: flex; align-items: center; gap: 10px; position: relative; }
+    .mast-title { font-family: var(--serif); font-size: 20px; letter-spacing: -0.015em; line-height: 1; display: flex; align-items: baseline; gap: 7px; }
     .mast-p { font-weight: 700; }
     .mast-s { font-style: italic; font-weight: 400; color: var(--red); }
-    .mast-right { display: flex; align-items: center; gap: 6px; }
-    .read-count { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: 0.02em; }
-    .read-count b { color: var(--ink); font-weight: 600; }
-    .pill-mini {
-      border: 1px solid var(--rule);
-      background: var(--plate);
-      color: var(--ink-2);
-      padding: 3px 10px;
-      border-radius: 3px;
-      font-size: 11.5px;
-      font-weight: 600;
-      box-shadow: 0 1px 0 rgba(28, 26, 22, 0.04);
-    }
-    .pill-mini.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    .read-count { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    .mast-right { display: flex; align-items: center; gap: 8px; position: relative; }
 
-    /* ===== PaperScroll Feed (Scroll-Snap + Exact Flexbox Lock) ===== */
+    .glass-btn {
+      border: 1px solid var(--glass-edge);
+      background: var(--glass);
+      backdrop-filter: blur(14px) saturate(165%);
+      -webkit-backdrop-filter: blur(14px) saturate(165%);
+      color: var(--ink);
+      border-radius: 999px;
+      height: 34px;
+      padding: 0 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--glass-shadow);
+      transition: transform 0.14s var(--ease), background 0.16s;
+      white-space: nowrap;
+    }
+    .glass-btn.icon-sq { width: 34px; padding: 0; border-radius: 10px; }
+    .glass-btn:active { transform: scale(0.93); background: var(--glass-hover); }
+
+    .menu-seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--paper-2);
+      border: 1px solid var(--rule);
+      margin-bottom: 2px;
+    }
+    .menu-seg button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 32px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      transition: background 0.16s, color 0.16s;
+    }
+    .menu-seg button svg.ic { width: 15px; height: 15px; }
+    .menu-seg button.on { background: var(--ink); color: var(--paper); }
+
+    .pop-menu {
+      position: fixed;
+      z-index: 45;
+      top: calc(var(--mast) + var(--safe-t) + 4px);
+      min-width: 184px;
+      padding: 6px;
+      border-radius: 14px;
+      background: var(--glass-hover);
+      border: 1px solid var(--glass-edge);
+      backdrop-filter: blur(20px) saturate(175%);
+      -webkit-backdrop-filter: blur(20px) saturate(175%);
+      box-shadow: 0 14px 36px -8px rgba(20, 16, 10, 0.28), inset 0 1px 0 var(--glass-hi);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      animation: popIn .16s var(--ease);
+    }
+    .pop-menu.left { left: 14px; }
+    .pop-menu.right { right: 14px; }
+    @keyframes popIn { from { opacity: 0; transform: translateY(-6px) scale(0.97); } }
+    .pop-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink);
+      text-align: left;
+    }
+    .pop-item:hover, .pop-item:active { background: var(--paper-2); }
+    .pop-item.on { font-weight: 700; color: var(--red); background: var(--red-soft); }
+    .pop-div { height: 1px; background: var(--rule); margin: 4px 6px; }
+    .pop-backdrop { position: fixed; inset: 0; z-index: 40; }
+
+    /* ===== Scroll-Snap Card Feed ===== */
     .feed {
       height: 100%;
       overflow-y: scroll;
@@ -151,63 +234,51 @@
       scroll-snap-align: start;
       scroll-snap-stop: always;
       overflow: hidden;
-      padding: calc(var(--mast) + var(--safe-t) + 2px) 18px 6px;
+      padding: calc(var(--mast) + var(--safe-t) + 4px) 16px calc(16px + var(--safe-b));
       display: flex;
       flex-direction: column;
     }
     .card + .card { border-top: 1px solid var(--rule); }
 
-    .card-body {
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
+    .card-split { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+    .card-body { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 8px; }
 
     .folio {
       flex: none;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 6px 8px;
       font-family: var(--mono);
       font-size: 11px;
       color: var(--muted);
-      padding-bottom: 7px;
+      padding-bottom: 9px;
       border-bottom: 1.5px solid var(--ink);
     }
     .folio .no { color: var(--ink); font-weight: 600; }
     .folio .grow { flex: 1; }
     .seal {
       display: inline-block;
-      font-family: var(--mono);
+      font-family: var(--serif);
       font-weight: 700;
-      font-size: 10px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      font-size: 13px;
+      letter-spacing: 0.01em;
       color: var(--red);
       border: 1.5px solid var(--red);
       outline: 1px solid var(--red);
       outline-offset: 1.5px;
       background: var(--red-soft);
-      padding: 1px 6px;
-      border-radius: 2px;
-      transform: rotate(-2deg);
+      padding: 3px 9px;
+      border-radius: 3px;
+      transform: rotate(-0.8deg);
+      line-height: 1.25;
     }
     .seal.env { color: var(--green); border-color: var(--green); outline-color: var(--green); background: var(--green-soft); }
     .seal.hw { color: var(--blue); border-color: var(--blue); outline-color: var(--blue); background: var(--blue-soft); }
     .seal.arxiv { color: var(--cyan); border-color: var(--cyan); outline-color: var(--cyan); background: var(--cyan-soft); }
     .seal.news { color: var(--ochre); border-color: var(--ochre); outline-color: var(--ochre); background: var(--ochre-soft); }
 
-    .kick {
-      flex: none;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 6px;
-      margin-bottom: -3px;
-    }
+    .kick { flex: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-bottom: -3px; }
     .kick .name { font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 15.5px; color: var(--red); }
     .kind { font-size: 10px; font-weight: 700; letter-spacing: 0.05em; border: 1px solid var(--ink); padding: 0 5px; border-radius: 2px; }
     .star-tag { font-size: 10.5px; font-weight: 700; color: var(--ochre); background: var(--ochre-soft); border: 1px solid rgba(168,118,26,0.28); padding: 1px 6px; border-radius: 2px; }
@@ -240,16 +311,7 @@
       overflow: hidden;
     }
 
-    /* Problem / Method / Result editorial run-in paragraphs */
-    .glance {
-      margin: 3px 0 0;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow: hidden;
-    }
+    .glance { margin: 3px 0 0; display: flex; flex-direction: column; gap: 9px; flex: 1 1 auto; min-height: 0; overflow: hidden; }
     .g-row {
       margin: 0;
       padding-left: 10px;
@@ -262,194 +324,153 @@
       -webkit-line-clamp: 5;
       overflow: hidden;
     }
-    .g-row .rh {
-      font-size: 0.78em;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      color: var(--ochre);
-      margin-right: 6px;
-    }
+    .g-row .rh { font-size: 0.78em; font-weight: 800; letter-spacing: 0.08em; color: var(--ochre); margin-right: 6px; }
     .g-row.g-p { border-left-color: var(--ochre); }
     .g-row.g-m { color: var(--ink); border-left-color: var(--red); -webkit-line-clamp: 6; }
     .g-row.g-m .rh { color: var(--red); }
     .g-row.g-r { border-left-color: var(--green); -webkit-line-clamp: 5; }
     .g-row.g-r .rh { color: var(--green); }
-    .g-en-sub {
-      display: block;
-      font-family: var(--serif);
-      font-size: 0.88em;
-      color: var(--muted);
-      margin-top: 2px;
-    }
+    .g-en-sub { display: block; font-family: var(--serif); font-size: 0.88em; color: var(--muted); margin-top: 2px; }
     .num { font-weight: 700; color: var(--red); }
 
-    /* Bottom metadata pinned right above .actions via margin-top: auto */
+    /* Footer metadata cleared to the left of bottom-right floating buttons */
     .meta {
       flex: none;
       margin-top: auto;
+      padding-right: 58px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--rule);
       display: flex;
       flex-direction: column;
       gap: 5px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--rule);
+      min-height: 54px;
     }
-    .byline {
-      font-family: var(--serif);
-      font-size: 12.5px;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .facts {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px 5px;
-    }
-    .fact {
-      flex: none;
-      font-family: var(--mono);
-      font-size: 10px;
-      color: var(--ink-2);
-      background: var(--paper-2);
-      border: 1px solid var(--rule);
-      padding: 1.5px 6px;
-      border-radius: 2px;
-    }
-    .fact.tag { color: var(--ink-2); border-color: var(--rule); background: var(--paper-2); }
+    .byline { font-family: var(--serif); font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .facts { display: flex; flex-wrap: wrap; gap: 4px 5px; }
+    .fact { flex: none; font-family: var(--mono); font-size: 10px; color: var(--ink-2); background: var(--paper-2); border: 1px solid var(--rule); padding: 1.5px 6px; border-radius: 2px; }
+    .meta-sub { font-family: var(--mono); font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-top: 1px; }
+    .meta-sub .no { color: var(--ink); font-weight: 600; }
 
-    /* Bottom Action Bar: Always locked at the exact bottom of every card */
-    .actions {
-      flex: none;
-      display: flex;
-      justify-content: space-between;
-      border-top: 1.5px solid var(--ink);
-      padding-top: 3px;
-      margin: 4px -6px 0;
-    }
-    .actions button, .actions a {
-      flex: 1 1 0;
-      min-width: 0;
-      min-height: 48px;
+    /* ===== Floating Bottom-Right Glass Circular Buttons ===== */
+    .fab-dock {
+      position: absolute;
+      right: 14px;
+      bottom: calc(18px + var(--safe-b));
+      z-index: 12;
       display: flex;
       flex-direction: column;
+      gap: 10px;
+    }
+    .fab {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--glass);
+      border: 1px solid var(--glass-edge);
+      backdrop-filter: blur(14px) saturate(165%);
+      -webkit-backdrop-filter: blur(14px) saturate(165%);
+      box-shadow: var(--glass-shadow);
+      color: var(--ink-2);
+      display: flex;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      font-size: 10.5px;
-      color: var(--muted);
+      position: relative;
       text-decoration: none;
-      border-radius: 6px;
+      transition: transform 0.14s var(--ease), background 0.16s, color 0.16s;
     }
-    .actions button:active, .actions a:active { background: var(--paper-2); transform: scale(0.92); }
-    .actions svg { width: 21px; height: 21px; fill: none; stroke: var(--ink); stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
-    .actions .on.like svg { fill: var(--red); stroke: var(--red); }
-    .actions .on.like { color: var(--red); font-weight: 700; }
-    .actions .on.skip svg { stroke: var(--ochre); }
-    .actions .on.skip { color: var(--ochre); font-weight: 700; }
+    .fab:active { transform: scale(0.90); background: var(--glass-hover); }
+    .fab.on-star { color: var(--ochre); border-color: rgba(168, 118, 26, 0.45); background: var(--ochre-soft); }
+    .fab.on-star svg { fill: var(--ochre); stroke: var(--ochre); }
+    .fab.on-skip { color: var(--red); border-color: rgba(194, 59, 34, 0.45); background: var(--red-soft); }
+    .fab .badge-mini {
+      position: absolute;
+      right: -4px;
+      bottom: -3px;
+      font-size: 8.5px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--paper);
+      line-height: 1.1;
+    }
 
-    /* Desktop wide spread inside .card */
-    .card-split {
-      flex: 1 1 auto;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
+    /* ===== Figure Plate & Viewer ===== */
+    .plate {
+      flex: none;
+      position: relative;
+      height: 150px;
+      max-height: 21vh;
+      background: var(--plate);
+      border: 1px solid var(--rule);
+      padding: 4px;
+      box-shadow: var(--shadow);
+      cursor: zoom-in;
+      overflow: hidden;
     }
+    .plate img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; background: #fff; }
+    .plate::after {
+      content: "点图看全图";
+      position: absolute; right: 6px; bottom: 6px;
+      padding: 2px 7px; border-radius: 999px;
+      font-size: 10px; font-weight: 600;
+      background: var(--glass); border: 1px solid var(--glass-edge);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      color: var(--ink);
+    }
+    .card.has-fig .g-row { -webkit-line-clamp: 3; }
+    .card.has-fig .g-row.g-m { -webkit-line-clamp: 3; }
+    .card.has-fig .g-row.g-r { -webkit-line-clamp: 2; }
+    .card.has-fig h2 { -webkit-line-clamp: 2; font-size: calc(var(--fs) * 1.12); }
+
     .col-right { display: none; }
     @media (min-width: 960px) {
-      .card { max-width: 1120px; margin: 0 auto; padding: calc(var(--mast) + 12px) 32px 14px; }
-      .card-split {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 28px;
-      }
-      .col-right {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        border-left: 1px dashed var(--rule);
-        padding-left: 24px;
-        overflow-y: auto;
-      }
-      .col-right .abs-full {
-        font-family: var(--serif);
-        font-size: calc(var(--fs) * 1.05);
-        line-height: 1.62;
-        color: var(--ink-2);
-      }
-      .card h2 { -webkit-line-clamp: 4; font-size: calc(var(--fs) * 1.38); }
-      .g-row { -webkit-line-clamp: 5; }
+      .card { max-width: 1120px; margin: 0 auto; padding: calc(var(--mast) + 14px) 32px 24px; }
+      .card-split { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+      .card-body .plate.mob-only { display: none; }
+      .col-right { display: flex; flex-direction: column; gap: 10px; border-left: 1px dashed var(--rule); padding-left: 24px; overflow-y: auto; }
+      .col-right .plate { height: auto; max-height: 260px; }
+      .col-right .plate img { object-fit: contain; max-height: 248px; }
+      .col-right .abs-full { font-family: var(--serif); font-size: calc(var(--fs) * 1.05); line-height: 1.62; color: var(--ink-2); }
+      .card h2, .card.has-fig h2 { -webkit-line-clamp: 4; font-size: calc(var(--fs) * 1.38); }
+      .g-row, .card.has-fig .g-row { -webkit-line-clamp: 5; }
+      .fab-dock { right: 26px; bottom: 26px; flex-direction: row; }
+      .meta { padding-right: 215px; min-height: 44px; justify-content: center; }
     }
 
     /* ===== List View Mode ===== */
-    .list-feed {
-      max-width: 920px;
+    .list-feed { max-width: 920px; margin: 0 auto; padding: calc(var(--mast) + var(--safe-t) + 10px) 14px 36px; display: flex; flex-direction: column; gap: 12px; }
+    .l-card { background: var(--plate); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; box-shadow: var(--shadow); }
+    .l-card h3 { margin: 2px 0 0; font-size: 16px; line-height: 1.35; }
+    .l-ops { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .btn-xs { border: 1px solid var(--glass-edge); background: var(--glass); padding: 4px 10px; border-radius: 999px; font-size: 12px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; box-shadow: var(--glass-shadow); }
+    .btn-xs.on { border-color: rgba(168,118,26,0.45); color: var(--ochre); background: var(--ochre-soft); font-weight: 700; }
+
+    /* ===== Library & Settings Sub-views ===== */
+    .page-head {
+      padding: calc(14px + var(--safe-t)) 16px 10px;
+      border-bottom: 1.5px solid var(--ink);
+      max-width: 820px;
       margin: 0 auto;
-      padding: calc(var(--mast) + var(--safe-t) + 8px) 14px 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .l-card {
-      background: var(--plate);
-      border: 1px solid var(--rule);
-      border-radius: 8px;
-      padding: 13px 15px;
       display: flex;
       flex-direction: column;
       gap: 6px;
-      box-shadow: var(--shadow);
     }
-    .l-card h3 { margin: 2px 0 0; font-size: 16px; line-height: 1.35; }
-    .l-ops { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-    .btn-xs { border: 1px solid var(--rule); background: var(--paper); padding: 3px 9px; border-radius: 4px; font-size: 12px; text-decoration: none; }
-    .btn-xs.on { border-color: var(--red); color: var(--red); background: var(--red-soft); font-weight: 700; }
-
-    /* ===== Bottom Tabbar ===== */
-    .tabbar {
-      position: absolute;
-      left: 0; right: 0; bottom: 0;
-      height: calc(var(--tabbar) + var(--safe-b));
-      padding-bottom: var(--safe-b);
-      display: flex;
-      background: var(--paper);
-      border-top: 1.5px solid var(--ink);
-      z-index: 20;
-    }
-    .tabbar button {
-      flex: 1;
-      color: var(--muted);
-      font-size: 13px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 1px;
-    }
-    .tabbar button .ic { font-size: 15px; line-height: 1; }
-    .tabbar button.on { color: var(--ink); font-weight: 800; }
-    .tabbar button.on .lbl-txt { border-bottom: 2px solid var(--red); }
-
-    /* ===== Library & Settings Views ===== */
-    .page-head { padding: calc(16px + var(--safe-t)) 18px 10px; border-bottom: 1.5px solid var(--ink); max-width: 820px; margin: 0 auto; }
-    .page-head .kicker { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; color: var(--red); text-transform: uppercase; }
-    .page-head h1 { margin: 2px 0 8px; font-family: var(--serif); font-size: 28px; }
+    .page-head-row { display: flex; align-items: center; gap: 10px; }
+    .page-head h1 { margin: 0; font-family: var(--serif); font-size: 24px; }
     .sub-tabs { display: flex; gap: 16px; }
-    .sub-tabs button { font-size: 14px; color: var(--muted); padding: 6px 0; border-bottom: 2px solid transparent; }
+    .sub-tabs button { font-size: 14px; color: var(--muted); padding: 5px 0; border-bottom: 2px solid transparent; }
     .sub-tabs button.on { color: var(--ink); font-weight: 700; border-bottom-color: var(--red); }
-    .lib-list, .settings-box { max-width: 820px; margin: 0 auto; padding: 12px 16px 28px; display: flex; flex-direction: column; gap: 10px; }
+    .lib-list, .settings-box { max-width: 820px; margin: 0 auto; padding: 12px 16px 32px; display: flex; flex-direction: column; gap: 10px; }
     .settings-sec { border-bottom: 1px solid var(--rule); padding: 12px 0; display: flex; flex-direction: column; gap: 10px; }
     .settings-sec h2 { margin: 0; font-size: 14px; color: var(--ink); }
-    .seg { display: flex; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+    .seg { display: flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
     .seg button { flex: 1; padding: 8px 6px; font-size: 13px; color: var(--muted); background: var(--paper-2); }
     .seg button + button { border-left: 1px solid var(--rule); }
     .seg button.on { background: var(--ink); color: var(--paper); font-weight: 700; }
-    input[type="search"], select {
-      width: 100%; padding: 9px 11px; border: 1px solid var(--rule); border-radius: 4px;
-      background: var(--plate); color: var(--ink); font-size: 14px;
-    }
+    input[type="search"], select { width: 100%; padding: 9px 11px; border: 1px solid var(--rule); border-radius: 8px; background: var(--plate); color: var(--ink); font-size: 14px; }
 
-    /* ===== Close-Reading Sheet (PaperScroll Authentic Style) ===== */
+    /* ===== Close-Reading Sheet & Image Viewer ===== */
     .sheet { position: fixed; inset: 0; z-index: 40; }
     .sheet-backdrop { position: absolute; inset: 0; background: rgba(20, 16, 10, 0.5); transition: opacity .22s var(--ease); }
     .sheet-body {
@@ -465,93 +486,98 @@
     @keyframes rise { from { transform: translateY(35%); opacity: 0; } }
     .sheet-grip { width: 44px; height: 4px; border-radius: 4px; background: var(--rule); margin: 4px auto 12px; }
     .sheet h3 { margin: 0 0 6px; font-size: 20px; line-height: 1.25; font-weight: 700; }
+    .sheet-fig { margin: 8px 0 10px; background: var(--plate); border: 1px solid var(--rule); padding: 5px; box-shadow: var(--shadow); text-align: center; cursor: zoom-in; }
+    .sheet-fig img { max-width: 100%; max-height: 36vh; object-fit: contain; display: block; margin: 0 auto; background: #fff; }
     .sheet .abs-box { font-family: var(--serif); font-size: calc(var(--fs) * 1.06); line-height: 1.6; color: var(--ink-2); text-align: justify; }
     .sheet .abs-box::first-letter { font-size: 2.8em; float: left; line-height: 0.86; margin: 4px 7px 0 0; color: var(--red); font-weight: 700; }
     .sheet .abs-box .s-p { color: var(--ink); background: linear-gradient(transparent 62%, var(--ochre-soft) 62%); }
     .sheet .abs-box .s-m { color: var(--ink); background: linear-gradient(transparent 62%, var(--red-soft) 62%); }
     .sheet .abs-box .s-r { color: var(--ink); font-weight: 700; }
     .sheet .legend { display: flex; gap: 10px; font-size: 11.5px; font-weight: 700; margin: 8px 0; flex-wrap: wrap; }
-    .sheet .links { display: flex; flex-wrap: nowrap; gap: 6px; margin-top: 14px; }
+    .sheet .links { display: flex; flex-wrap: nowrap; gap: 7px; margin-top: 14px; }
     .sheet .links a, .sheet .links button {
-      flex: 1 1 0; min-width: 0; min-height: 38px; padding: 6px 4px;
-      border: 1px solid var(--ink); border-radius: 4px; font-size: 12.5px;
+      flex: 1 1 0; min-width: 0; min-height: 40px; padding: 6px 4px;
+      border: 1px solid var(--glass-edge); background: var(--glass);
+      backdrop-filter: blur(14px) saturate(165%); -webkit-backdrop-filter: blur(14px) saturate(165%);
+      box-shadow: var(--glass-shadow); border-radius: 10px; font-size: 12.5px; font-weight: 600;
       text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
-      white-space: nowrap;
+      white-space: nowrap; transition: transform 0.14s var(--ease);
     }
-    .sheet .links a.primary { background: var(--ink); color: var(--paper); font-weight: 700; }
+    .sheet .links a.primary { background: rgba(28, 26, 22, 0.88); color: var(--paper); border-color: rgba(255,255,255,0.22); font-weight: 700; }
+    :root[data-theme="night"] .sheet .links a.primary { background: rgba(239, 232, 218, 0.90); color: #15130F; }
     .sheet .links-extra { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .sheet .links-extra a { padding: 4px 10px; border: 1px solid var(--rule); background: var(--paper-2); border-radius: 4px; font-size: 12px; text-decoration: none; }
+    .sheet .links-extra a { padding: 4px 10px; border: 1px solid var(--glass-edge); background: var(--glass); border-radius: 8px; font-size: 12px; text-decoration: none; box-shadow: var(--glass-shadow); }
 
-    /* Double-tap heart & toast */
-    .burst {
-      position: fixed; z-index: 60; font-size: 68px; color: var(--red); pointer-events: none;
-      transform: translate(-50%, -50%) scale(0.3); animation: burst .75s var(--ease) forwards;
-    }
-    @keyframes burst {
-      0% { opacity: 0; transform: translate(-50%, -50%) scale(.3); }
-      30% { opacity: 1; transform: translate(-50%, -60%) scale(1.15); }
-      100% { opacity: 0; transform: translate(-50%, -125%) scale(1.25); }
-    }
-    .toast {
-      position: fixed; left: 50%; bottom: calc(var(--tabbar) + var(--safe-b) + 18px); transform: translateX(-50%);
-      background: var(--ink); color: var(--paper); padding: 8px 15px; border-radius: 4px; font-size: 13px; z-index: 70;
-    }
-    .empty-msg { padding: 48px 24px; text-align: center; color: var(--muted); }
+    .viewer { position: fixed; inset: 0; z-index: 80; background: rgba(12, 10, 8, 0.94); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .viewer.hidden { display: none; }
+    .viewer img { max-width: 100%; max-height: 90dvh; background: #fff; border-radius: 4px; object-fit: contain; transition: transform .2s var(--ease); }
+    .viewer.zoom { overflow: auto; display: block; padding: 24px; }
+    .viewer.zoom img { max-width: none; max-height: none; width: 185%; }
+    .viewer-tip { position: fixed; bottom: calc(18px + var(--safe-b)); left: 50%; transform: translateX(-50%); color: #ddd; font-size: 12px; font-family: var(--mono); background: rgba(0,0,0,0.6); padding: 4px 12px; border-radius: 999px; pointer-events: none; }
+
+    .burst { position: fixed; z-index: 60; font-size: 68px; color: var(--ochre); pointer-events: none; transform: translate(-50%, -50%) scale(0.3); animation: burst .75s var(--ease) forwards; }
+    @keyframes burst { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.3); } 30% { opacity: 1; transform: translate(-50%, -60%) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -125%) scale(1.25); } }
+    .toast { position: fixed; left: 50%; bottom: calc(20px + var(--safe-b)); transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 8px 15px; border-radius: 999px; font-size: 12.5px; z-index: 70; box-shadow: var(--glass-shadow); }
+    .empty-msg { padding: 56px 24px; text-align: center; color: var(--muted); }
   </style>
 </head>
 <body>
 <div id="app">
-  <!-- ===== 1. FEED VIEW ===== -->
+  <!-- ===== 1. FEED VIEW (No Bottom Tabbar) ===== -->
   <main id="view-feed" class="view active deck-mode">
     <header class="masthead">
-      <div class="mast-title">
-        <span><span class="mast-p">Paper</span><span class="mast-s">Radar</span></span>
-        <span class="read-count" id="feedCounter">0/0</span>
+      <div class="mast-left">
+        <button class="glass-btn icon-sq" id="btnMenu" aria-label="主菜单" title="菜单与设置">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="mast-title">
+          <span><span class="mast-p">期刊</span><span class="mast-s">日报</span></span>
+        </div>
       </div>
       <div class="mast-right">
-        <button class="pill-mini" id="btnChannel" title="切换频道">★ 推荐</button>
-        <button class="pill-mini" id="btnView" title="切换刷卡或列表">列表</button>
+        <button class="glass-btn" id="btnChannelMenu" title="切换期刊/频道与视图">
+          <span id="lblChannel">推荐</span>
+          <svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
       </div>
     </header>
     <div id="feedBox" class="feed"></div>
   </main>
 
-  <!-- ===== 2. LIBRARY VIEW ===== -->
+  <!-- ===== 2. LIBRARY VIEW (Starred / News / Skipped) ===== -->
   <main id="view-library" class="view">
     <header class="page-head">
-      <div class="kicker">My Library</div>
-      <h1>收藏与动态</h1>
+      <div class="page-head-row">
+        <button class="glass-btn icon-sq" onclick="goFeed()" aria-label="返回">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <h1>收藏与动态</h1>
+      </div>
       <div class="sub-tabs" id="libTabs">
-        <button data-k="liked" class="on">♥ 我的收藏</button>
-        <button data-k="news">📰 行业动态</button>
-        <button data-k="skipped">✕ 已跳过</button>
+        <button data-k="liked" class="on">已收藏</button>
+        <button data-k="news">行业动态</button>
+        <button data-k="skipped">已跳过</button>
       </div>
     </header>
     <div id="libList" class="lib-list"></div>
   </main>
 
-  <!-- ===== 3. SETTINGS & SEARCH VIEW ===== -->
+  <!-- ===== 3. SETTINGS & FILTER VIEW ===== -->
   <main id="view-settings" class="view">
     <header class="page-head">
-      <div class="kicker">Filter &amp; Preferences</div>
-      <h1>检索与偏好</h1>
+      <div class="page-head-row">
+        <button class="glass-btn icon-sq" onclick="goFeed()" aria-label="返回">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <h1>设置与检索</h1>
+      </div>
     </header>
     <div class="settings-box">
       <div class="settings-sec">
-        <h2>检索与按刊过滤</h2>
+        <h2>关键词检索与按刊过滤</h2>
         <input type="search" id="searchBox" placeholder="搜中英文标题、DOI、关键词 (如 PFAS / robot / sensor)...">
         <select id="journalSelect"><option value="">全部期刊 / arXiv 来源</option></select>
-        <button class="pill-mini on" id="btnApplyFilter" style="align-self:flex-start;padding:7px 14px;font-size:13px">查看筛选结果 →</button>
-      </div>
-      <div class="settings-sec">
-        <h2>频道过滤</h2>
-        <div class="seg" id="channelSeg">
-          <button data-val="star">★ 推荐</button>
-          <button data-val="env">🌿 环境</button>
-          <button data-val="hardware">⚙ 硬件</button>
-          <button data-val="arxiv">🤖 arXiv</button>
-          <button data-val="all">全库</button>
-        </div>
+        <button class="glass-btn" id="btnApplyFilter" style="align-self:flex-start;background:var(--ink);color:var(--paper)">查看匹配结果 →</button>
       </div>
       <div class="settings-sec">
         <h2>语言显示（智谱 GLM-4.7-Flash 缓存）</h2>
@@ -570,36 +596,78 @@
         </div>
       </div>
       <div class="settings-sec">
-        <h2>纸张主题</h2>
+        <h2>阅读纸张背景</h2>
         <div class="seg" id="themeSeg">
           <button data-val="auto">跟随系统</button>
           <button data-val="paper">暖纸</button>
-          <button data-val="light">清雅</button>
+          <button data-val="eink">电子纸</button>
           <button data-val="night">夜间</button>
         </div>
       </div>
       <div class="settings-sec">
+        <h2>StyleKit 在线风格库（151 套 · 实时换肤）</h2>
+        <div id="stylekitPicker"></div>
+      </div>
+      <div class="settings-sec">
+        <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer">
+          <input type="checkbox" id="onlyFig"> 仅看附带原图的文献（arXiv / Nature Comm. 等）
+        </label>
         <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer">
           <input type="checkbox" id="hideSkipped" checked> 刷论文时自动隐藏已“跳过”的文献
         </label>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
-          <a class="pill-mini" style="text-decoration:none" href="digest_latest.md" target="_blank">精选 Markdown</a>
-          <a class="pill-mini" style="text-decoration:none" href="feed.xml" target="_blank">RSS 源</a>
-          <a class="pill-mini" style="text-decoration:none" href="digest_latest.json" target="_blank">NotebookLM JSON</a>
+          <a class="glass-btn" style="text-decoration:none;height:32px;font-size:12px" href="digest_latest.md" target="_blank">精选 Markdown</a>
+          <a class="glass-btn" style="text-decoration:none;height:32px;font-size:12px" href="feed.xml" target="_blank">RSS 源</a>
+          <a class="glass-btn" style="text-decoration:none;height:32px;font-size:12px" href="digest_latest.json" target="_blank">NotebookLM JSON</a>
         </div>
         <div class="read-count" id="statsFoot"></div>
       </div>
     </div>
   </main>
+</div>
 
-  <!-- ===== Bottom 5-Tab Navigation ===== -->
-  <nav class="tabbar" id="tabbar">
-    <button data-tab="star" class="on"><span class="ic">★</span><span class="lbl-txt">推荐</span></button>
-    <button data-tab="env"><span class="ic">🌿</span><span class="lbl-txt">环境</span></button>
-    <button data-tab="hw_ax"><span class="ic">⚙</span><span class="lbl-txt">硬件/AI</span></button>
-    <button data-tab="library"><span class="ic">♥</span><span class="lbl-txt">书房</span></button>
-    <button data-tab="settings"><span class="ic">🔍</span><span class="lbl-txt">筛选</span></button>
-  </nav>
+<!-- ===== Dropdown Menus Backdrop + Popups ===== -->
+<div id="menuBackdrop" class="pop-backdrop hidden" onclick="closeMenus()"></div>
+
+<!-- Left Top (☰) Main Menu -->
+<div id="leftMenu" class="pop-menu left hidden">
+  <button class="pop-item" onclick="openSubView('library', 'liked')">
+    <svg class="ic" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.7 6.3.9-4.55 4.4 1.08 6.3L12 17.1l-5.63 3 1.08-6.3L2.9 9.4l6.3-.9z"/></svg>
+    <span>我的收藏</span>
+  </button>
+  <button class="pop-item" onclick="openSubView('library', 'news')">
+    <svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg>
+    <span>行业动态</span>
+  </button>
+  <button class="pop-item" onclick="openSubView('library', 'skipped')">
+    <svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>
+    <span>已跳过</span>
+  </button>
+  <div class="pop-div"></div>
+  <button class="pop-item" onclick="openSubView('settings')">
+    <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span>设置与检索</span>
+  </button>
+</div>
+
+<!-- Right Top Channel & View Switch Dropdown -->
+<div id="channelMenu" class="pop-menu right hidden">
+  <div class="menu-seg" role="group" aria-label="视图切换">
+    <button id="btnViewDeck" class="on" onclick="setViewMode('deck')">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16"/></svg>
+      <span>卡片</span>
+    </button>
+    <button id="btnViewList" onclick="setViewMode('list')">
+      <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>
+      <span>列表</span>
+    </button>
+  </div>
+  <div class="pop-div"></div>
+  <button class="pop-item" data-ch="star"><span>推荐精选</span></button>
+  <button class="pop-item" data-ch="env"><span>环境顶刊</span></button>
+  <button class="pop-item" data-ch="hardware"><span>硬件与传感</span></button>
+  <button class="pop-item" data-ch="arxiv"><span>arXiv · 控制与AI</span></button>
+  <button class="pop-item" data-ch="all"><span>全库论文</span></button>
 </div>
 
 <!-- ===== Close-Reading Sheet ===== -->
@@ -607,20 +675,28 @@
   <div class="sheet-backdrop" onclick="closeSheet()"></div>
   <div class="sheet-body" id="sheetBody"></div>
 </div>
+
+<!-- ===== Fullscreen Image Lightbox ===== -->
+<div id="viewer" class="viewer hidden" onclick="toggleViewerZoom(event)">
+  <img id="viewerImg" alt="论文原图">
+  <div class="viewer-tip">轻点缩放 · 点击空白或右上角关闭</div>
+  <button class="glass-btn" style="position:fixed;top:calc(16px + var(--safe-t));right:16px;z-index:82" onclick="closeViewer(event)">关闭</button>
+</div>
 <div id="toast" class="toast hidden"></div>
 
+<script src="stylekit-bridge.js"></script>
 <script>
-const PREFS_KEY = 'pr_prefs_v4';
+const PREFS_KEY = 'pr_prefs_v5';
 const MARKS_KEY = 'pr_marks_v2';
 function loadJson(k, d) { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch { return d; } }
-const prefs = Object.assign({ view: 'deck', lang: 'bi', dens: 'std', theme: 'paper', hideSkipped: true }, loadJson(PREFS_KEY, {}));
+const prefs = Object.assign({ view: 'deck', lang: 'bi', dens: 'std', theme: 'paper', hideSkipped: true, onlyFig: false, stylekitSlug: '', stylekitTone: 'auto' }, loadJson(PREFS_KEY, {}));
 const marks = loadJson(MARKS_KEY, { liked: {}, skipped: {} });
 
 const state = {
   data: null,
-  activeView: 'feed',     // feed | library | settings
-  channel: 'star',        // star | env | hardware | arxiv | hw_ax | all
-  libTab: 'liked',        // liked | news | skipped
+  activeView: 'feed',
+  channel: 'star',
+  libTab: 'liked',
   q: '',
   journal: '',
   activeIdx: 0,
@@ -629,8 +705,34 @@ const state = {
 };
 let ioObs = null;
 
-const CH_NAMES = { star: '★ 推荐', env: '🌿 环境', hardware: '⚙ 硬件', arxiv: '🤖 arXiv', hw_ax: '⚙ 硬件/AI', all: '全库' };
-const CH_ORDER = ['star', 'env', 'hw_ax', 'arxiv', 'hardware', 'all'];
+const CH_NAMES = { star: '推荐', env: '环境', hardware: '硬件', arxiv: 'arXiv', all: '全库' };
+
+const TAG_ZH = {
+  'microplastic': '微塑料', 'nanoplastic': '纳米塑料', 'pfas': 'PFAS', 'perfluoro': '全氟', 'polyfluoro': '多氟',
+  'nontarget': '非靶向', 'non-target': '非靶向', 'emerging contaminant': '新污染物', 'wastewater': '废水',
+  'resource recovery': '资源回收', 'critical mineral': '关键矿产', 'microfluidic': '微流控', 'microwave sensor': '微波传感',
+  'water quality': '水质', 'water treatment': '水处理', 'membrane fouling': '膜污染', 'electrochemical': '电化学',
+  'heavy metal': '重金属', 'environmental monitoring': '环境监测', 'water sampler': '水体采样器', 'open-source hardware': '开源硬件',
+  'sensor': '传感器', 'biosensor': '生物传感', 'monitoring': '监测', 'automated': '自动化', 'automation': '自动化',
+  'robotics': '机器人', 'robot': '机器人', 'mechatronic': '机电一体化', 'actuator': '执行器', 'peristaltic': '蠕动泵',
+  'valve': '阀门', 'pump': '泵', '3d print': '3D打印', '3d-printed': '3D打印', 'arduino': 'Arduino', 'esp32': 'ESP32',
+  'cfd': 'CFD流场', 'machine learning': '机器学习', 'deep learning': '深度学习', 'neural network': '神经网络',
+  'computer vision': '计算机视觉', 'spectroscopy': '光谱分析', 'raman': '拉曼光谱', 'ftir': 'FTIR红外',
+  'adsorption': '吸附', 'catalysis': '催化', 'photocataly': '光催化', 'ozonation': '臭氧氧化', 'sludge': '污泥',
+  'pollutant': '污染物', 'contaminant': '污染物', 'aerosol': '气溶胶', 'particulate matter': '颗粒物',
+  'desalination': '海水淡化', 'reactor': '反应器', 'defluorination': '脱氟', 'remediation': '环境修复', 'separation': '分离',
+  'control system': '控制系统', 'autonomous': '自主控制', 'microcontroller': '单片机', 'stm32': 'STM32',
+  'lidar': '激光雷达', 'pid': 'PID控制', 'mpc': 'MPC控制', 'soft robot': '软体机器人',
+  'water': '水环境', 'soil': '土壤', 'air quality': '空气质量', 'marine': '海洋', 'effluent': '出水',
+  'toxicity': '毒性', 'sustainability': '可持续', 'circular economy': '循环经济', 'sampling': '采样',
+  'detection': '检测', 'portable': '便携式', 'low-cost': '低成本', 'real-time': '实时监测', 'field deploy': '现场部署'
+};
+function tagZh(t) { return TAG_ZH[String(t || '').toLowerCase()] || t; }
+
+const SVG_STAR = '<svg class="ic" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.7 6.3.9-4.55 4.4 1.08 6.3L12 17.1l-5.63 3 1.08-6.3L2.9 9.4l6.3-.9z"/></svg>';
+const SVG_DOC  = '<svg class="ic" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="1.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4.5"/></svg>';
+const SVG_EXT  = '<svg class="ic" viewBox="0 0 24 24"><path d="M14 4h6v6M10 14L20 4M19 14v5a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19.5v-12A1.5 1.5 0 0 1 5.5 6h5"/></svg>';
+const SVG_TRASH = '<svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>';
 
 function savePrefs() { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); }
 function saveMarks() { localStorage.setItem(MARKS_KEY, JSON.stringify(marks)); }
@@ -641,16 +743,53 @@ function hlNums(txt) {
 function buzz(ms = 10) { try { navigator.vibrate?.(ms); } catch {} }
 function showToast(msg) {
   const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.classList.remove('hidden');
+  el.textContent = msg; el.classList.remove('hidden');
   clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => el.classList.add('hidden'), 1500);
+  showToast._t = setTimeout(() => el.classList.add('hidden'), 1400);
 }
-
 function applyTheme() {
   const root = document.documentElement;
   if (prefs.theme === 'auto') root.removeAttribute('data-theme');
   else root.dataset.theme = prefs.theme;
+  if (window.StyleKitBridge) {
+    if (prefs.stylekitSlug) StyleKitBridge.applyTheme(prefs.stylekitSlug, prefs.stylekitTone);
+    else StyleKitBridge.clear();
+  }
+}
+
+function closeMenus() {
+  document.getElementById('menuBackdrop').classList.add('hidden');
+  document.getElementById('leftMenu').classList.add('hidden');
+  document.getElementById('channelMenu').classList.add('hidden');
+}
+function toggleMenu(id) {
+  const el = document.getElementById(id);
+  const wasHidden = el.classList.contains('hidden');
+  closeMenus();
+  if (wasHidden) {
+    document.getElementById('menuBackdrop').classList.remove('hidden');
+    el.classList.remove('hidden');
+    document.getElementById('btnViewDeck').classList.toggle('on', prefs.view === 'deck');
+    document.getElementById('btnViewList').classList.toggle('on', prefs.view === 'list');
+    document.querySelectorAll('#channelMenu .pop-item').forEach(b => b.classList.toggle('on', b.dataset.ch === state.channel));
+  }
+}
+
+function setViewMode(mode) {
+  prefs.view = mode; savePrefs(); closeMenus(); goFeed();
+}
+function openSubView(viewName, libTab) {
+  closeMenus();
+  state.activeView = viewName;
+  if (libTab) state.libTab = libTab;
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + viewName));
+  if (viewName === 'library') renderLibrary();
+  else syncSettingsUi();
+}
+function goFeed() {
+  state.activeView = 'feed';
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-feed'));
+  renderFeed();
 }
 
 function getFiltered() {
@@ -663,13 +802,13 @@ function getFiltered() {
     if (state.channel === 'env' && a.category !== 'env') return false;
     if (state.channel === 'hardware' && a.category !== 'hardware') return false;
     if (state.channel === 'arxiv' && a.category !== 'arxiv') return false;
-    if (state.channel === 'hw_ax' && a.category !== 'hardware' && a.category !== 'arxiv') return false;
     if (state.channel === 'all' && a.filter_mode === 'keyword_filter' && !a.starred && a.category !== 'arxiv') return false;
+    if (prefs.onlyFig && !a.fig) return false;
     if (prefs.hideSkipped && marks.skipped[a.uid]) return false;
     if (jSel && a.journal_key !== jSel) return false;
     if (!q) return true;
     const z = a.zh || {};
-    return [a.title, z.title, a.abstract, z.problem, z.method, z.result, a.doi, a.authors, (a.matched_tags || []).join(' ')]
+    return [a.title, z.title, a.abstract, z.problem, z.method, z.result, a.doi, a.authors, (a.matched_tags || []).map(t => `${t} ${tagZh(t)}`).join(' ')]
       .join(' ').toLowerCase().includes(q);
   });
 }
@@ -679,10 +818,10 @@ function toggleMark(kind, uid, evt) {
   buzz(12);
   if (kind === 'liked') {
     if (marks.liked[uid]) { delete marks.liked[uid]; showToast('已取消收藏'); }
-    else { marks.liked[uid] = Date.now(); delete marks.skipped[uid]; showToast('已加入书房收藏 ♥'); }
+    else { marks.liked[uid] = Date.now(); delete marks.skipped[uid]; showToast('已加入收藏'); }
   } else {
     if (marks.skipped[uid]) delete marks.skipped[uid];
-    else { marks.skipped[uid] = Date.now(); delete marks.liked[uid]; showToast('已标记跳过'); }
+    else { marks.skipped[uid] = Date.now(); delete marks.liked[uid]; showToast('已跳过该篇'); }
   }
   saveMarks();
   if (state.activeView === 'feed') renderFeed(true);
@@ -691,7 +830,7 @@ function toggleMark(kind, uid, evt) {
 
 function dblLike(e, uid) {
   const b = document.createElement('div');
-  b.className = 'burst'; b.textContent = '♥';
+  b.className = 'burst'; b.textContent = '★';
   b.style.left = e.clientX + 'px'; b.style.top = e.clientY + 'px';
   document.body.appendChild(b);
   setTimeout(() => b.remove(), 750);
@@ -744,9 +883,7 @@ function openDetail(uid, isNews = false) {
   const body = document.getElementById('sheetBody');
   const bd = sheet.querySelector('.sheet-backdrop');
   body.classList.remove('anim');
-  body.style.transform = '';
-  body.style.opacity = '';
-  bd.style.opacity = '';
+  body.style.transform = ''; body.style.opacity = ''; bd.style.opacity = '';
   if (isNews) {
     const n = state.data.news.find(x => x.uid === uid);
     if (!n) return;
@@ -772,10 +909,11 @@ function openDetail(uid, isNews = false) {
   ].filter(Boolean).join('');
   body.innerHTML = `
     <div class="sheet-grip"></div>
-    <div class="folio"><span class="seal">${esc(a.journal_short)}</span><span>${esc(a.published_at)}</span><span class="grow"></span>${a.doi ? `<span>${esc(a.doi)}</span>` : ''}</div>
+    <div class="folio"><span class="seal">${esc(a.journal_name || a.journal_short)}</span><span class="grow"></span><span>${esc(a.published_at)}</span></div>
     <h3 style="margin-top:10px">${esc(z.title || a.title)}</h3>
     ${z.title ? `<p class="sub-en" style="-webkit-line-clamp:unset;margin-bottom:8px">${esc(a.title)}</p>` : ''}
     <div class="byline" style="white-space:normal;margin-bottom:6px">${esc(a.authors || '未知作者')}</div>
+    ${a.fig ? `<div class="sheet-fig" onclick='openViewer(${JSON.stringify(a.fig)}, event)'><img src="${esc(a.fig)}" loading="lazy" alt="Figure"></div>` : ''}
     <div class="legend"><span style="background:var(--ochre-soft);color:var(--ochre)">问题</span><span style="background:var(--red-soft);color:var(--red)">方法</span><span style="text-decoration:underline">结果</span></div>
     ${coloredAbsHtml(a)}
     <div class="links">
@@ -788,6 +926,7 @@ function openDetail(uid, isNews = false) {
   sheet.classList.remove('hidden');
   body.scrollTop = 0;
 }
+
 function closeSheet(dir = 'down') {
   const sheet = document.getElementById('sheet');
   const body = document.getElementById('sheetBody');
@@ -802,10 +941,24 @@ function closeSheet(dir = 'down') {
   closeSheet._t = setTimeout(() => {
     sheet.classList.add('hidden');
     body.classList.remove('anim');
-    body.style.transform = '';
-    body.style.opacity = '';
-    bd.style.opacity = '';
+    body.style.transform = ''; body.style.opacity = ''; bd.style.opacity = '';
   }, 220);
+}
+
+function openViewer(src, evt) {
+  if (evt) evt.stopPropagation();
+  const v = document.getElementById('viewer');
+  document.getElementById('viewerImg').src = src;
+  v.classList.remove('zoom', 'hidden');
+}
+function closeViewer(evt) {
+  if (evt) evt.stopPropagation();
+  document.getElementById('viewer').classList.add('hidden');
+}
+function toggleViewerZoom(evt) {
+  const v = document.getElementById('viewer');
+  if (evt.target === v) { closeViewer(); return; }
+  v.classList.toggle('zoom');
 }
 
 function renderDeckCard(a, idx, total) {
@@ -814,54 +967,56 @@ function renderDeckCard(a, idx, total) {
   const url = a.doi && a.category !== 'arxiv' ? `https://doi.org/${encodeURIComponent(a.doi)}` : (a.url || '#');
   const liked = !!marks.liked[a.uid], skipped = !!marks.skipped[a.uid];
   const kinds = (g.kinds || []).map(k => `<span class="kind">${esc(k)}</span>`).join('');
-  const tags = (a.matched_tags || []).slice(0, 4).map(t => `<span class="fact tag">${esc(t)}</span>`).join('');
+  const zhTags = [];
+  for (const t of (a.matched_tags || [])) {
+    const zt = tagZh(t);
+    if (zt && !zhTags.includes(zt)) zhTags.push(zt);
+    if (zhTags.length >= 4) break;
+  }
+  const tags = zhTags.map(t => `<span class="fact">${esc(t)}</span>`).join('');
   const linksFacts = [
     a.doi ? `<span class="fact">DOI</span>` : '',
-    ...(g.code || []).map(() => `<span class="fact">Code</span>`),
+    ...(g.code || []).map(() => `<span class="fact">开源代码</span>`),
   ].join('');
+  const figPlateMob = a.fig ? `<div class="plate mob-only" onclick='openViewer(${JSON.stringify(a.fig)}, event)'><img src="${esc(a.fig)}" loading="lazy" alt="Figure"></div>` : '';
+  const figPlateDesk = a.fig ? `<div class="plate" onclick='openViewer(${JSON.stringify(a.fig)}, event)'><img src="${esc(a.fig)}" loading="lazy" alt="Figure"></div>` : '';
 
   return `
-    <section class="card" data-idx="${idx}" ondblclick='dblLike(event, ${JSON.stringify(a.uid)})'>
+    <section class="card ${a.fig ? 'has-fig' : ''}" data-idx="${idx}" ondblclick='dblLike(event, ${JSON.stringify(a.uid)})'>
       <div class="card-split">
         <div class="card-body">
           <div class="folio">
-            <span class="seal ${catCls}">${esc(a.journal_short)}</span>
-            <span class="no">${idx + 1}/${total}</span>
-            <span>${esc((a.published_at || '').slice(0, 10))}</span>
+            <span class="seal ${catCls}">${esc(a.journal_name || a.journal_short)}</span>
             <span class="grow"></span>
-            ${a.starred ? `<span class="star-tag">★ ${a.score}</span>` : ''}
+            ${a.starred ? `<span class="star-tag">推荐指数 · ${a.score}</span>` : ''}
             ${a.is_oa ? `<span class="oa-tag">OA</span>` : ''}
           </div>
           ${g.name || kinds ? `<div class="kick">${g.name ? `<span class="name">${esc(g.name)}</span>` : ''}${kinds}</div>` : ''}
           ${renderTitle(a)}
+          ${figPlateMob}
           <div class="glance">${renderGlance(a)}</div>
           <div class="meta">
             ${a.authors ? `<div class="byline">${esc(a.authors)}</div>` : ''}
             ${tags || linksFacts ? `<div class="facts">${tags}${linksFacts}</div>` : ''}
+            <div class="meta-sub">
+              <span class="no">${idx + 1}/${total}</span>
+              ${a.published_at ? `<span>·</span><span>${esc((a.published_at || '').slice(0, 10))}</span>` : ''}
+            </div>
           </div>
         </div>
         <div class="col-right">
-          <div class="folio"><span>完整摘要对照（问题 / 方法 / 结果）</span></div>
+          <div class="folio"><span>图览与完整摘要对照（问题 / 方法 / 结果）</span></div>
+          ${figPlateDesk}
           ${coloredAbsHtml(a)}
         </div>
       </div>
-      <div class="actions">
-        <button class="${liked ? 'on like' : ''}" onclick='toggleMark("liked", ${JSON.stringify(a.uid)}, event)'>
-          <svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.8-9.3-9.2C1.2 7.5 4 4.2 7.4 4.5c2 .2 3.6 1.4 4.6 3 1-1.6 2.6-2.8 4.6-3 3.4-.3 6.2 3 4.7 6.8-1.8 4.4-9.3 9.2-9.3 9.2z"/></svg>
-          <span>${liked ? '已收藏' : '收藏'}</span>
-        </button>
-        <button class="${skipped ? 'on skip' : ''}" onclick='toggleMark("skipped", ${JSON.stringify(a.uid)}, event)'>
-          <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
-          <span>跳过</span>
-        </button>
-        <button onclick='openDetail(${JSON.stringify(a.uid)})'>
-          <svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="1.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4.5"/></svg>
-          <span>详读</span>
-        </button>
-        <a href="${esc(a.oa_url || url)}" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 14L20 4M19 14v5a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19.5v-12A1.5 1.5 0 0 1 5.5 6h5"/></svg>
-          <span>${a.oa_url ? 'PDF' : '原文'}</span>
-        </a>
+
+      <!-- Bottom-Right Floating Circular Glass Action Stack -->
+      <div class="fab-dock" aria-label="论文操作">
+        <button class="fab ${liked ? 'on-star' : ''}" title="${liked ? '取消收藏' : '收藏'}" onclick='toggleMark("liked", ${JSON.stringify(a.uid)}, event)'>${SVG_STAR}</button>
+        <button class="fab" title="详读" onclick='openDetail(${JSON.stringify(a.uid)})'>${SVG_DOC}</button>
+        <a class="fab" title="${a.oa_url ? 'PDF原文' : '原文网页'}" href="${esc(a.oa_url || url)}" target="_blank" rel="noopener">${SVG_EXT}${a.oa_url ? '<span class="badge-mini">PDF</span>' : ''}</a>
+        <button class="fab ${skipped ? 'on-skip' : ''}" title="跳过" onclick='toggleMark("skipped", ${JSON.stringify(a.uid)}, event)'>${SVG_TRASH}</button>
       </div>
     </section>`;
 }
@@ -875,8 +1030,8 @@ function renderListItems(items) {
     return `
       <article class="l-card">
         <div class="folio" style="border-bottom:1px solid var(--rule)">
-          <span class="seal ${catCls}">${esc(a.journal_short)}</span>
-          ${a.starred ? `<span class="star-tag">★ ${a.score}</span>` : ''}
+          <span class="seal ${catCls}">${esc(a.journal_name || a.journal_short)}</span>
+          ${a.starred ? `<span class="star-tag">推荐指数 · ${a.score}</span>` : ''}
           ${a.is_oa ? `<span class="oa-tag">OA</span>` : ''}
           <span class="grow"></span><span>${esc(a.published_at)}</span>
         </div>
@@ -884,13 +1039,13 @@ function renderListItems(items) {
         ${prefs.lang === 'bi' && z.title ? `<div class="byline" style="white-space:normal">${esc(a.title)}</div>` : ''}
         <div class="glance" style="overflow:visible">${renderGlance(a)}</div>
         <div class="l-ops">
-          <button class="btn-xs ${liked ? 'on' : ''}" onclick='toggleMark("liked", ${JSON.stringify(a.uid)}, event)'>${liked ? '♥ 已收藏' : '♡ 收藏'}</button>
-          <button class="btn-xs" onclick='toggleMark("skipped", ${JSON.stringify(a.uid)}, event)'>✕ 跳过</button>
+          <button class="btn-xs ${liked ? 'on' : ''}" onclick='toggleMark("liked", ${JSON.stringify(a.uid)}, event)'>${liked ? '已收藏' : '收藏'}</button>
           <button class="btn-xs" onclick='openDetail(${JSON.stringify(a.uid)})'>详读</button>
           <a class="btn-xs" href="${esc(a.oa_url || url)}" target="_blank" rel="noopener">${a.oa_url ? 'PDF' : '原文'} ↗</a>
+          <button class="btn-xs" onclick='toggleMark("skipped", ${JSON.stringify(a.uid)}, event)'>跳过</button>
         </div>
       </article>`;
-  }).join('')}${items.length > state.limit ? `<button class="pill-mini on" style="align-self:center;padding:8px 18px" onclick="state.limit+=40;renderFeed(true)">加载更多 (${state.limit}/${items.length})</button>` : ''}</div>`;
+  }).join('')}${items.length > state.limit ? `<button class="glass-btn" style="align-self:center;background:var(--ink);color:var(--paper)" onclick="state.limit+=40;renderFeed(true)">加载更多 (${state.limit}/${items.length})</button>` : ''}</div>`;
 }
 
 function renderFeed(keepScroll = false) {
@@ -899,29 +1054,28 @@ function renderFeed(keepScroll = false) {
   const items = getFiltered();
   state.items = items;
 
-  document.getElementById('btnChannel').textContent = CH_NAMES[state.channel] || '频道';
-  document.getElementById('btnView').textContent = prefs.view === 'deck' ? '列表' : '刷卡';
+  document.getElementById('lblChannel').textContent = CH_NAMES[state.channel] || '推荐';
+  document.getElementById('btnViewDeck').classList.toggle('on', prefs.view === 'deck');
+  document.getElementById('btnViewList').classList.toggle('on', prefs.view === 'list');
   vf.classList.toggle('deck-mode', prefs.view === 'deck');
   box.className = prefs.view === 'deck' ? 'feed' : '';
 
   const prevScroll = keepScroll ? box.scrollTop : 0;
   if (!items.length) {
-    box.innerHTML = `<div class="empty-msg"><p>当前频道下暂无符合条件的新论文</p><button class="pill-mini on" onclick="switchTab('settings')">去筛选 / 切换频道</button></div>`;
-    document.getElementById('feedCounter').textContent = '0/0';
+    box.innerHTML = `<div class="empty-msg"><p>当前频道下暂无符合条件的文献</p><button class="glass-btn" style="background:var(--ink);color:var(--paper)" onclick="openSubView('settings')">去设置与检索</button></div>`;
     return;
   }
 
   if (prefs.view === 'list') {
     if (ioObs) ioObs.disconnect();
     box.innerHTML = renderListItems(items);
-    document.getElementById('feedCounter').textContent = `${items.length} 篇`;
     if (keepScroll) vf.scrollTop = prevScroll;
     return;
   }
 
   const visible = items.slice(0, state.limit);
   const moreSlide = items.length > visible.length
-    ? `<section class="card"><div class="empty-msg" style="margin:auto"><p>已刷完前 ${visible.length} / ${items.length} 篇</p><button class="pill-mini on" onclick="state.limit+=40;renderFeed(true)">继续加载下一批 →</button></div></section>`
+    ? `<section class="card"><div class="empty-msg" style="margin:auto"><p>已刷完前 ${visible.length} / ${items.length} 篇</p><button class="glass-btn" style="background:var(--ink);color:var(--paper)" onclick="state.limit+=40;renderFeed(true)">继续加载下一批 →</button></div></section>`
     : '';
   box.innerHTML = visible.map((a, i) => renderDeckCard(a, i, items.length)).join('') + moreSlide;
   if (keepScroll && prevScroll > 0) box.scrollTop = prevScroll;
@@ -933,7 +1087,6 @@ function renderFeed(keepScroll = false) {
         const i = Number(en.target.dataset.idx);
         if (!Number.isNaN(i)) {
           state.activeIdx = i;
-          document.getElementById('feedCounter').textContent = `${i + 1}/${items.length}`;
           if (i >= state.limit - 3 && state.limit < items.length) {
             state.limit += 40;
             renderFeed(true);
@@ -943,7 +1096,6 @@ function renderFeed(keepScroll = false) {
     }
   }, { root: box, threshold: 0.65 });
   box.querySelectorAll('.card[data-idx]').forEach(el => ioObs.observe(el));
-  document.getElementById('feedCounter').textContent = `${Math.min(state.activeIdx + 1, items.length)}/${items.length}`;
 }
 
 function renderLibrary() {
@@ -966,7 +1118,7 @@ function renderLibrary() {
     const z = a.zh || {}, url = a.doi && a.category !== 'arxiv' ? `https://doi.org/${encodeURIComponent(a.doi)}` : (a.url || '#');
     return `
       <article class="l-card">
-        <div class="folio" style="border-bottom:1px solid var(--rule)"><span class="seal">${esc(a.journal_short)}</span><span class="grow"></span><span>${esc(a.published_at)}</span></div>
+        <div class="folio" style="border-bottom:1px solid var(--rule)"><span class="seal">${esc(a.journal_name || a.journal_short)}</span><span class="grow"></span><span>${esc(a.published_at)}</span></div>
         <h3>${esc(z.title || a.title)}</h3>
         <div class="l-ops">
           <button class="btn-xs on" onclick='toggleMark(${JSON.stringify(state.libTab)}, ${JSON.stringify(a.uid)}, event)'>移除</button>
@@ -974,33 +1126,37 @@ function renderLibrary() {
           <a class="btn-xs" href="${esc(a.oa_url || url)}" target="_blank">${a.oa_url ? 'PDF' : '原文'} ↗</a>
         </div>
       </article>`;
-  }).join('') : `<div class="empty-msg">${state.libTab === 'liked' ? '还没有收藏论文，在刷卡页双击卡片或点 ♥ 即可收藏。' : '没有已跳过的论文。'}</div>`;
+  }).join('') : `<div class="empty-msg">${state.libTab === 'liked' ? '还没有收藏论文，在卡片右下角点星星或双击卡片即可收藏。' : '没有已跳过的论文。'}</div>`;
 }
 
 function syncSettingsUi() {
-  [['channelSeg', state.channel], ['langSeg', prefs.lang], ['densSeg', prefs.dens], ['themeSeg', prefs.theme]].forEach(([id, v]) => {
+  [['langSeg', prefs.lang], ['densSeg', prefs.dens], ['themeSeg', prefs.theme]].forEach(([id, v]) => {
     document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('on', b.dataset.val === v));
   });
-}
-
-function switchTab(tab) {
-  document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-  if (tab === 'library' || tab === 'settings') {
-    state.activeView = tab;
-  } else {
-    state.activeView = 'feed';
-    state.channel = tab;
-    state.activeIdx = 0;
-    state.limit = 40;
+  if (window.StyleKitBridge && !syncSettingsUi._skMounted) {
+    syncSettingsUi._skMounted = true;
+    StyleKitBridge.mountPicker('#stylekitPicker', {
+      themesUrl: 'stylekit-themes.json',
+      autoSave: false,
+      getSlug: () => prefs.stylekitSlug || '',
+      getTone: () => prefs.stylekitTone || 'auto',
+      onChange: (slug, tone, themeObj) => {
+        prefs.stylekitSlug = slug || '';
+        prefs.stylekitTone = tone || 'auto';
+        savePrefs();
+        showToast(themeObj ? `已切换风格：${themeObj.name}` : '已恢复原生纸张');
+      }
+    });
   }
-  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + state.activeView));
-  if (state.activeView === 'feed') renderFeed();
-  else if (state.activeView === 'library') renderLibrary();
-  else syncSettingsUi();
 }
 
 async function init() {
   applyTheme();
+  if (prefs.stylekitSlug && window.StyleKitBridge) {
+    StyleKitBridge.load('stylekit-themes.json')
+      .then(() => applyTheme())
+      .catch(() => {});
+  }
   const res = await fetch('data.json', { cache: 'no-store' });
   const d = await res.json();
   state.data = d;
@@ -1015,35 +1171,36 @@ async function init() {
   document.getElementById('statsFoot').textContent =
     `最近抓取：${d.generated_at} ｜ 累计 ${d.stats.total_articles} 篇（推荐 ${d.stats.starred_articles} 篇）`;
 
-  document.getElementById('tabbar').addEventListener('click', e => {
-    const b = e.target.closest('button'); if (b) switchTab(b.dataset.tab);
-  });
-  document.getElementById('btnChannel').addEventListener('click', () => {
-    const idx = CH_ORDER.indexOf(state.channel);
-    state.channel = CH_ORDER[(idx + 1) % CH_ORDER.length];
+  document.getElementById('btnMenu').addEventListener('click', () => toggleMenu('leftMenu'));
+  document.getElementById('btnChannelMenu').addEventListener('click', () => toggleMenu('channelMenu'));
+  document.getElementById('channelMenu').addEventListener('click', e => {
+    const b = e.target.closest('.pop-item');
+    if (!b || !b.dataset.ch) return;
+    state.channel = b.dataset.ch;
     state.activeIdx = 0; state.limit = 40;
-    renderFeed();
-    showToast('已切到：' + CH_NAMES[state.channel]);
+    closeMenus();
+    goFeed();
   });
-  document.getElementById('btnView').addEventListener('click', () => {
-    prefs.view = prefs.view === 'deck' ? 'list' : 'deck';
-    savePrefs();
-    renderFeed();
-  });
+
   document.getElementById('libTabs').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     state.libTab = b.dataset.k; renderLibrary();
   });
-  document.getElementById('channelSeg').addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    state.channel = b.dataset.val; syncSettingsUi(); switchTab(CH_ORDER.includes(state.channel) && (state.channel === 'star' || state.channel === 'env' || state.channel === 'hw_ax') ? state.channel : 'star');
-    state.channel = b.dataset.val; renderFeed();
-  });
   [['langSeg', 'lang'], ['densSeg', 'dens'], ['themeSeg', 'theme']].forEach(([id, k]) => {
     document.getElementById(id).addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
-      prefs[k] = b.dataset.val; savePrefs(); applyTheme(); syncSettingsUi();
+      prefs[k] = b.dataset.val;
+      if (k === 'theme' && prefs.stylekitSlug) {
+        prefs.stylekitSlug = '';
+        syncSettingsUi._skMounted = false;
+      }
+      savePrefs(); applyTheme(); syncSettingsUi();
     });
+  });
+  document.getElementById('onlyFig').checked = !!prefs.onlyFig;
+  document.getElementById('onlyFig').addEventListener('change', e => {
+    prefs.onlyFig = e.target.checked; savePrefs();
+    document.getElementById('btnApplyFilter').textContent = `查看匹配论文 (${getFiltered().length} 篇) →`;
   });
   document.getElementById('hideSkipped').checked = !!prefs.hideSkipped;
   document.getElementById('hideSkipped').addEventListener('change', e => { prefs.hideSkipped = e.target.checked; savePrefs(); });
@@ -1055,12 +1212,7 @@ async function init() {
     state.journal = e.target.value;
     document.getElementById('btnApplyFilter').textContent = `查看匹配论文 (${getFiltered().length} 篇) →`;
   });
-  document.getElementById('btnApplyFilter').addEventListener('click', () => {
-    const ch = state.channel;
-    switchTab(ch === 'star' || ch === 'env' || ch === 'hw_ax' ? ch : 'star');
-    state.channel = ch;
-    renderFeed();
-  });
+  document.getElementById('btnApplyFilter').addEventListener('click', () => goFeed());
 
   window.addEventListener('keydown', e => {
     if (state.activeView !== 'feed' || prefs.view !== 'deck') return;
@@ -1079,19 +1231,15 @@ async function init() {
   (function bindSheetGestures() {
     const sb = document.getElementById('sheetBody');
     const bd = document.querySelector('#sheet .sheet-backdrop');
-    let sx = 0, sy = 0, sTop = 0, mode = ''; // '' | 'x' | 'y'
+    let sx = 0, sy = 0, sTop = 0, mode = '';
     sb.addEventListener('touchstart', e => {
       if (!e.touches.length) return;
-      sx = e.touches[0].clientX;
-      sy = e.touches[0].clientY;
-      sTop = sb.scrollTop;
-      mode = '';
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; sTop = sb.scrollTop; mode = '';
       sb.classList.remove('anim');
     }, { passive: true });
     sb.addEventListener('touchmove', e => {
       if (!e.touches.length) return;
-      const dx = e.touches[0].clientX - sx;
-      const dy = e.touches[0].clientY - sy;
+      const dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
       if (!mode) {
         if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.25) mode = 'x';
         else if (sTop <= 2 && dy > 10 && Math.abs(dy) > Math.abs(dx)) mode = 'y';
@@ -1099,32 +1247,20 @@ async function init() {
       if (mode === 'x') {
         e.preventDefault();
         sb.style.transform = `translateX(${dx}px) rotate(${(dx * 0.015).toFixed(2)}deg)`;
-        const ratio = Math.max(0.2, 1 - Math.abs(dx) / 360);
-        sb.style.opacity = String(ratio);
-        bd.style.opacity = String(ratio);
+        const r = Math.max(0.2, 1 - Math.abs(dx) / 360);
+        sb.style.opacity = String(r); bd.style.opacity = String(r);
       } else if (mode === 'y' && dy > 0) {
         e.preventDefault();
         sb.style.transform = `translateY(${dy}px)`;
-        const ratio = Math.max(0.25, 1 - dy / 420);
-        bd.style.opacity = String(ratio);
+        bd.style.opacity = String(Math.max(0.25, 1 - dy / 420));
       }
     }, { passive: false });
     sb.addEventListener('touchend', e => {
       if (!mode || !e.changedTouches.length) return;
-      const dx = e.changedTouches[0].clientX - sx;
-      const dy = e.changedTouches[0].clientY - sy;
-      if (mode === 'x' && Math.abs(dx) > 75) {
-        buzz(8);
-        closeSheet(dx < 0 ? 'left' : 'right');
-      } else if (mode === 'y' && dy > 80) {
-        buzz(8);
-        closeSheet('down');
-      } else {
-        sb.classList.add('anim');
-        sb.style.transform = '';
-        sb.style.opacity = '';
-        bd.style.opacity = '';
-      }
+      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (mode === 'x' && Math.abs(dx) > 75) { buzz(8); closeSheet(dx < 0 ? 'left' : 'right'); }
+      else if (mode === 'y' && dy > 80) { buzz(8); closeSheet('down'); }
+      else { sb.classList.add('anim'); sb.style.transform = ''; sb.style.opacity = ''; bd.style.opacity = ''; }
       mode = '';
     }, { passive: true });
   })();

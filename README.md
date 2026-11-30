@@ -139,6 +139,7 @@ git clone https://github.com/<你的用户名>/<你的仓库名>.git D:\AGYTools
 - **[Doc2X / `@noedgeai-org/doc2x-cli`](https://doc2x.noedgeai.com/help/zh-cn/api/doc2x-cli.html)**：`tools/dsh-review/` 集成其官方 CLI 完成科研 PDF/图片的 Markdown + LaTeX 预解析与 `--reuse` 缓存复用。
 - **[python-pptx](https://github.com/scanny/python-pptx)**（`MIT`）：`templates/ppt_helper.py` 基于其实现 PPTX 编程生成与 OpenXML 拼写红线清理。
 - **[yanggoumao2/paperscroll](https://github.com/yanggoumao2/paperscroll)**（`MIT`）：`scripts/cloud-journal-tracker/glance.py` 与刷卡双模交互借鉴并适配自其规则摘要拆句（Problem/Method/Result）与阅读界面设计。
+- **[AnxForever/stylekit](https://github.com/AnxForever/stylekit)**（`MIT`）：`scripts/cloud-journal-tracker/templates/index.html` 借鉴并融入其 `Glassmorphism`（玻璃拟态控件）与 `E-Ink`（电子纸阅读主题）设计变量。
 - **DeepSeek Harness (`dsh`)**：`tools/dsh-review/` 借助其官方无头只读模式完成跨模型交叉审稿；`configs/dsh/desktop/package.json` 中记录了原桌面端按需安装的实验市场与人格扩展包名（`@deepseek-ai/dsh-experimental-plugin-market-bundle`、`Xilin3/dsh-prompt-persona`）。
 - **Crossref REST API / OpenAlex API / Europe PMC API & Google Apps Script `LanguageApp`**：为 `scripts/cloud-journal-tracker/` 与 `scripts/gas_notebooklm_sync.js` 提供零 LLM Token 顶刊摘要抓取与双语翻译基础设施。
 - **推荐搭配的第三方插件与生态项目（需按各自仓库说明自行安装）**：
