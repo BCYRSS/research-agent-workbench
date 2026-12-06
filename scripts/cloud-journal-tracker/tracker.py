@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """24/7 pure-Python journal TOC & environmental news tracker (fast + high abstract coverage)."""
 
 from __future__ import annotations
@@ -446,56 +446,112 @@ def _zh_hash(text: str) -> str:
     return hashlib.sha1(f"zh-CN\0{text.strip()}".encode("utf-8")).hexdigest()
 
 
-def _zhipu_translate_batch(texts: list[str], api_key: str, model: str) -> list[str] | None:
+def _extract_translation_map(content: str, expected_n: int) -> dict[int, str]:
+    """Extract translated {idx: zh} pairs, preferring the final valid translated JSON block."""
+    decoder = json.JSONDecoder()
+    candidates: list[dict[int, str]] = []
+    pos = 0
+    while True:
+        idx = content.find("{", pos)
+        if idx == -1:
+            break
+        try:
+            obj, end_idx = decoder.raw_decode(content, idx)
+        except json.JSONDecodeError:
+            pos = idx + 1
+            continue
+        pos = max(idx + 1, end_idx)
+        if not isinstance(obj, dict):
+            continue
+        parsed: dict[int, str] = {}
+        for k, v in obj.items():
+            ks = str(k).strip()
+            if ks.isdigit():
+                ki = int(ks)
+                vs = re.sub(r"\s+", " ", str(v or "")).strip()
+                if 0 <= ki < expected_n and vs:
+                    parsed[ki] = vs
+        if parsed:
+            candidates.append(parsed)
+
+    if not candidates:
+        return {}
+    # Prefer the last candidate that has CJK characters (skips echoed English JSON blocks)
+    for cand in reversed(candidates):
+        if any(re.search(r"[\u4e00-\u9fff]", v) for v in cand.values()):
+            return cand
+    return candidates[-1]
+
+
+def _zhipu_translate_batch(
+    texts: list[str],
+    api_key: str,
+    model: str,
+    skip_models: set[str] | None = None,
+) -> tuple[dict[int, str], str]:
     if not api_key or not texts:
-        return None
+        return {}, ""
+    skip = skip_models if skip_models is not None else set()
     numbered = {str(i): t for i, t in enumerate(texts)}
     prompt = (
-        "请将下面 JSON 对象中的每段科研论文英文文本精准翻译为地道简体中文。"
-        "保留化学式、缩写、数字和单位（如 mg/L、μg/L、LOD、%），不要额外解释。"
-        "严格返回一个合法的 JSON 对象，键名保持为 \"0\", \"1\"...，值为对应中文译文：\n"
+        f"请将下面 JSON 对象中的 {len(texts)} 段英文科研文本精准翻译为地道简体中文。"
+        "保留化学式、缩写、数字和单位（如 mg/L、μg/L、LOD、%）。"
+        f'严禁复述英文原文、严禁输出 Markdown 代码块或任何解释，只输出一个合法 JSON 对象（键名为 "0" 到 "{len(texts) - 1}"）：\n'
         + json.dumps(numbered, ensure_ascii=False)
     )
     models_to_try = [model]
     if model != "glm-4-flash":
         models_to_try.append("glm-4-flash")
+
     for m_name in models_to_try:
-        payload = json.dumps({
-            "model": m_name,
-            "messages": [{"role": "user", "content": prompt}],
-            "temperature": 0.1,
-            "thinking": {"type": "disabled"},
-            "max_tokens": 2400,
-        }, ensure_ascii=False).encode("utf-8")
-        req = urllib.request.Request(
-            "https://open.bigmodel.cn/api/paas/v4/chat/completions",
-            data=payload,
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {api_key}",
-                "User-Agent": UA,
-            },
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-            content = (data.get("choices") or [{}])[0].get("message", {}).get("content", "").strip()
-            m_json = re.search(r"\{[\s\S]*\}", content)
-            if not m_json:
-                continue
-            parsed = json.loads(m_json.group(0))
-            if all(str(i) in parsed and str(parsed[str(i)]).strip() for i in range(len(texts))):
-                return [str(parsed[str(i)]).strip() for i in range(len(texts))]
-        except urllib.error.HTTPError as exc:
-            err_body = exc.read().decode("utf-8", errors="ignore")[:160]
-            print(f"[WARN] Zhipu ({m_name}) HTTP {exc.code}: {err_body}", file=sys.stderr, flush=True)
-            if exc.code in (401, 403):
+        if m_name in skip:
+            continue
+        max_attempts = 2 if m_name == "glm-4-flash" else 1
+        for attempt in range(max_attempts):
+            payload = json.dumps({
+                "model": m_name,
+                "messages": [{"role": "user", "content": prompt}],
+                "temperature": 0.1,
+                "thinking": {"type": "disabled"},
+                "max_tokens": 4096,
+            }, ensure_ascii=False).encode("utf-8")
+            req = urllib.request.Request(
+                "https://open.bigmodel.cn/api/paas/v4/chat/completions",
+                data=payload,
+                headers={
+                    "Content-Type": "application/json",
+                    "Authorization": f"Bearer {api_key}",
+                    "User-Agent": UA,
+                },
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=45) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                content = (data.get("choices") or [{}])[0].get("message", {}).get("content", "").strip()
+                parsed = _extract_translation_map(content, len(texts))
+                if parsed:
+                    return parsed, f"zhipu:{m_name}"
                 break
-        except Exception as exc:
-            print(f"[WARN] Zhipu ({m_name}) failed: {exc}", file=sys.stderr, flush=True)
-            break
-    return None
+            except urllib.error.HTTPError as exc:
+                err_body = exc.read().decode("utf-8", errors="ignore")[:160]
+                print(f"[WARN] Zhipu ({m_name}) HTTP {exc.code}: {err_body}", file=sys.stderr, flush=True)
+                if exc.code in (401, 403):
+                    skip.add(m_name)
+                    break
+                if exc.code == 429:
+                    if m_name != "glm-4-flash":
+                        # Switch immediately to glm-4-flash for the remainder of this run
+                        skip.add(m_name)
+                        break
+                    if attempt + 1 < max_attempts:
+                        time.sleep(2.5)
+                        continue
+                break
+            except Exception as exc:
+                print(f"[WARN] Zhipu ({m_name}) failed: {exc}", file=sys.stderr, flush=True)
+                break
+    return {}, ""
 
 
 def _mymemory_translate_one(text: str) -> str:
@@ -520,7 +576,30 @@ def _mymemory_translate_one(text: str) -> str:
     return ""
 
 
-def translate_and_cache(conn: sqlite3.Connection, texts: list[str], now_str: str, max_new: int = 80) -> dict[str, str]:
+def _build_adaptive_batches(items: list[str], max_items: int = 10, max_chars: int = 2200) -> list[list[str]]:
+    batches: list[list[str]] = []
+    cur: list[str] = []
+    cur_chars = 0
+    for it in items:
+        it_len = len(it)
+        if cur and (len(cur) >= max_items or cur_chars + it_len > max_chars):
+            batches.append(cur)
+            cur = []
+            cur_chars = 0
+        cur.append(it)
+        cur_chars += it_len
+    if cur:
+        batches.append(cur)
+    return batches
+
+
+def translate_and_cache(
+    conn: sqlite3.Connection,
+    texts: list[str],
+    now_str: str,
+    max_new: int = 2500,
+    deadline_sec: float = 900.0,
+) -> dict[str, str]:
     result: dict[str, str] = {}
     uniq_todo: list[str] = []
     seen_req: set[str] = set()
@@ -542,36 +621,59 @@ def translate_and_cache(conn: sqlite3.Connection, texts: list[str], now_str: str
 
     zhipu_key = os.environ.get("ZHIPU_API_KEY", "").strip()
     zhipu_model = os.environ.get("ZHIPU_MODEL", "glm-4.7-flash").strip() or "glm-4.7-flash"
-    deadline = time.monotonic() + 45.0
+    deadline = time.monotonic() + deadline_sec
+    skip_models: set[str] = set()
+    batches = _build_adaptive_batches(todo)
 
-    for i in range(0, len(todo), 12):
-        if time.monotonic() > deadline:
-            break
-        batch = todo[i : i + 12]
-        translated: list[str] | None = None
-        provider = ""
-        if zhipu_key:
-            translated = _zhipu_translate_batch(batch, zhipu_key, zhipu_model)
-            if translated:
-                provider = f"zhipu:{zhipu_model}"
-                time.sleep(0.35)
-        if not translated:
-            provider = "mymemory"
-            translated = []
-            for item in batch:
-                if time.monotonic() > deadline:
-                    translated.append("")
-                else:
-                    translated.append(_mymemory_translate_one(item))
-                    time.sleep(0.15)
-        for src_t, zh in zip(batch, translated):
+    def _save_batch_result(batch: list[str], translated_map: dict[int, str], provider: str) -> None:
+        for idx_in_batch, src_t in enumerate(batch):
+            zh = translated_map.get(idx_in_batch, "")
+            item_provider = provider
+            if not zh and time.monotonic() <= deadline:
+                zh = _mymemory_translate_one(src_t)
+                item_provider = "mymemory"
+                time.sleep(0.15)
             if zh:
                 conn.execute(
                     "INSERT OR REPLACE INTO translations (h, provider, zh, created_at) VALUES (?, ?, ?, ?)",
-                    (_zh_hash(src_t), provider, zh, now_str),
+                    (_zh_hash(src_t), item_provider, zh, now_str),
                 )
                 result[src_t] = zh
-    conn.commit()
+
+    # Probe first batch sequentially so congested models (e.g. HTTP 429) get skipped before fanning out
+    start_idx = 0
+    if zhipu_key and batches and time.monotonic() <= deadline:
+        t_map, prov = _zhipu_translate_batch(batches[0], zhipu_key, zhipu_model, skip_models)
+        _save_batch_result(batches[0], t_map, prov)
+        conn.commit()
+        start_idx = 1
+
+    remaining_batches = batches[start_idx:]
+    if remaining_batches and time.monotonic() <= deadline:
+        if zhipu_key:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+                for w_idx in range(0, len(remaining_batches), 8):
+                    if time.monotonic() > deadline:
+                        break
+                    wave = remaining_batches[w_idx : w_idx + 8]
+                    fut_map = {
+                        pool.submit(_zhipu_translate_batch, b, zhipu_key, zhipu_model, skip_models): b
+                        for b in wave
+                    }
+                    for fut in concurrent.futures.as_completed(fut_map):
+                        b = fut_map[fut]
+                        try:
+                            t_map, prov = fut.result()
+                        except Exception:
+                            t_map, prov = {}, ""
+                        _save_batch_result(b, t_map, prov)
+                    conn.commit()
+        else:
+            for b in remaining_batches:
+                if time.monotonic() > deadline:
+                    break
+                _save_batch_result(b, {}, "")
+            conn.commit()
     return result
 
 
@@ -1017,30 +1119,47 @@ def export_all(conn: sqlite3.Connection, cfg: dict[str, Any], out_dir: Path, now
     arxiv_articles = conn.execute("SELECT COUNT(*) FROM articles WHERE published_at <= ? AND category = 'arxiv'", (today_str,)).fetchone()[0]
     total_news = conn.execute("SELECT COUNT(*) FROM news WHERE published_at <= ?", (today_str,)).fetchone()[0]
 
-    # Collect prioritized English texts for cached translation (Zhipu primary -> MyMemory fallback)
+    # Collect prioritized English texts for full webpage coverage (Zhipu primary -> MyMemory fallback)
+    def _row_extra(row: sqlite3.Row) -> dict[str, Any]:
+        try:
+            ex_obj = json.loads(row["extra_json"] or "{}") if "extra_json" in row.keys() else {}
+        except Exception:
+            ex_obj = {}
+        if not ex_obj and row["title"]:
+            ex_obj = glance.analyze(row["title"], row["abstract"] or "")
+        return ex_obj
+
     trans_queue: list[str] = []
+    # Layer 1: ALL exported article & news titles so no card/list stays untranslated
+    for r in art_rows:
+        trans_queue.append(r["title"])
+    for r in news_rows:
+        trans_queue.append(r["title"])
+
+    # Layer 2: Priority articles (with figures / starred) P/M/R or abstract + all news summaries
     fig_rows = [r for r in art_rows if '"fig":' in (r["extra_json"] or "")]
     starred_rows = [r for r in art_rows if r["starred"] and r not in fig_rows]
-    for r in (fig_rows[:35] + starred_rows[:60]):
-        trans_queue.append(r["title"])
-        try:
-            ex = json.loads(r["extra_json"] or "{}") if "extra_json" in r.keys() else {}
-        except Exception:
-            ex = {}
+    rest_rows = [r for r in art_rows if r not in fig_rows and r not in starred_rows]
+
+    def _enqueue_body(row: sqlite3.Row) -> None:
+        ex = _row_extra(row)
         has_pmr = any(ex.get(k) for k in ("problem", "method", "result"))
         for k in ("problem", "method", "result"):
             if ex.get(k):
                 trans_queue.append(ex[k])
-        if not has_pmr and r["abstract"]:
-            trans_queue.append(r["abstract"][:600])
-    for r in art_rows[:80]:
-        trans_queue.append(r["title"])
-    for r in news_rows[:15]:
-        trans_queue.append(r["title"])
+        if not has_pmr and row["abstract"]:
+            trans_queue.append(row["abstract"][:600])
+
+    for r in (fig_rows + starred_rows):
+        _enqueue_body(r)
+    for r in news_rows:
         if r["summary"]:
             trans_queue.append(r["summary"][:350])
+    # Layer 3: Remaining exported articles' P/M/R or abstracts
+    for r in rest_rows:
+        _enqueue_body(r)
 
-    zh_map = translate_and_cache(conn, trans_queue, now_str, max_new=240)
+    zh_map = translate_and_cache(conn, trans_queue, now_str, max_new=2500, deadline_sec=900.0)
 
     jname_map = {j["key"]: j["name"] for j in cfg["journals"]}
     jname_map["ARXIV"] = "arXiv Robotics, Control & AI"
@@ -1183,5 +1302,19 @@ def export_all(conn: sqlite3.Connection, cfg: dict[str, Any], out_dir: Path, now
 
 
 if __name__ == "__main__":
-    stats = run()
-    print(json.dumps(stats, ensure_ascii=False))
+    if "--export-only" in sys.argv:
+        load_env(ENV_PATH)
+        cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+        token = os.environ.get("JOURNAL_HUB_TOKEN", "").strip()
+        hub_root = Path(os.environ.get("JOURNAL_HUB_ROOT", "/var/www/journal-hub"))
+        out_dir = hub_root / (f"hub-{token}" if token else "public")
+        out_dir.mkdir(parents=True, exist_ok=True)
+        now_str = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S")
+        conn = sqlite3.connect(str(DB_PATH))
+        init_db(conn)
+        export_all(conn, cfg, out_dir, now_str)
+        conn.close()
+        print(json.dumps({"export_only": True, "generated_at": now_str}, ensure_ascii=False))
+    else:
+        stats = run()
+        print(json.dumps(stats, ensure_ascii=False))

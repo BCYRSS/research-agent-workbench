@@ -8,6 +8,7 @@ description: 通过 SSH 调用云端 Linux 主机上的 Qoder CLI 执行两类�
 ## 前置与边界
 - 远端环境：通过免密 SSH 连接你自己的云端 Linux 主机（SSH 别名可通过环境变量 `QODER_SSH_HOST` 指定）。
 - 本地桥接脚本：`<TOOLS_DIR>\qoder-review\qoder_bridge.py`。
+- **按需审稿清单**：执行论文/方案三方盲审或投稿前质检时，可参考 `%USERPROFILE%\.gemini\config\skills\dsh-cross-review\references\review_checklist.md` 的四维审稿视角与销号复核规则。
 - **云端脱敏红线（送审前必查）**：公网云端 API 及云服务器均属外部环境。**未发表核心实验数据、导师课题未公开细节、专利交底书或涉密内容禁止直接上传**；三审前须先在会话 `outputs/` 下生成脱敏副本再调用。
 - **套餐合规边界**：可按需交互开发或生成云端 `cron`/`systemd` 脚本，但生成的无人值守定时爬虫/后台脚本**必须走纯 Python/Shell**，禁止硬编码写入订阅套餐 Key 跑高频后台抓取。
 

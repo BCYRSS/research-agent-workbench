@@ -69,8 +69,11 @@ Copy-CleanFile (Join-Path $dshRoot 'desktop\package.json') 'configs\dsh\desktop\
 Copy-CleanFile (Join-Path $dshRoot 'headless\cordis.patch.yml') 'configs\dsh\headless\cordis.patch.yml'
 Copy-CleanFile (Join-Path $dshRoot 'headless\package.json') 'configs\dsh\headless\package.json'
 
-Copy-CleanFile (Join-Path $WorkspaceDir 'shared\templates\ppt_helper.py') 'templates\ppt_helper.py'
-Copy-CleanFile (Join-Path $WorkspaceDir 'shared\templates\文献研读报告_标准模板.md') 'templates\文献研读报告_标准模板.md'
+Copy-CleanFile (Join-Path $WorkspaceDir 'shared\templates\README.md') 'templates\README.md'
+Copy-CleanFile (Join-Path $WorkspaceDir 'shared\templates\markdown\README.md') 'templates\markdown\README.md'
+Copy-CleanFile (Join-Path $WorkspaceDir 'shared\templates\ppt\README.md') 'templates\ppt\README.md'
+Copy-CleanFile (Join-Path $WorkspaceDir 'shared\templates\drawio\README.md') 'templates\drawio\README.md'
+Copy-CleanFile (Join-Path $WorkspaceDir 'shared\templates\markdown\文献研读报告_标准模板.md') 'templates\markdown\文献研读报告_标准模板.md'
 
 Sync-DirectoryClean (Join-Path $WorkspaceDir 'shared\scripts') 'scripts' `
     -excludeDirs @('__pycache__', '_backup', '.git', 'data', 'raw', 'tmp', 'cloud_inbox') `

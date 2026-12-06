@@ -39,10 +39,11 @@
 
 ### 阶段 3：标准化文献精读、组会汇报与科研制图
 
-- **研读统一模板**：所有精读统一套用 [`templates/文献研读报告_标准模板.md`](../templates/文献研读报告_标准模板.md)（〇 基本信息 ～ 十一 参考文献 + 附：个人笔记与组会衔接；组会汇报中不混入个人感悟）。
+- **研读统一模板**：所有精读统一套用 [`templates/markdown/文献研读报告_标准模板.md`](../templates/markdown/文献研读报告_标准模板.md)（〇 基本信息 ～ 十一 参考文献 + 附：个人笔记与组会衔接；组会汇报中不混入个人感悟）。
 - **双模式分工**：
   - `lit-study-self`（日常自读）：直读英文 PDF → 写报告 → DeepSeek 审稿定稿 → 自动同步纯净 `.md` 至 Obsidian 研读目录（不拷缓存图片）→ 大白话讲透。
-  - `lit-report-ppt`（组会汇报）：先走完精读与 Obsidian 同步，再提取 PDF 原图（保留原图版权/页脚）→ 核实期刊封面与学者中文名/头衔 → 调用 [`templates/ppt_helper.py`](../templates/ppt_helper.py) 输出 `<= 15` 页无拼写红线 PPT → 用 PowerPoint COM 导图自检排版 → 写口语化演讲稿。
+  - `lit-report-ppt`（组会汇报）：先走完精读与 Obsidian 同步，再提取 PDF 原图（保留原图版权/页脚）→ 核实期刊封面与学者中文名/头衔 → 调用 [`scripts/ppt_helper.py`](../scripts/ppt_helper.py) 输出 `<= 15` 页无拼写红线且属性已洗白的 PPT → 用 PowerPoint COM 导图自检排版 → 写口语化演讲稿。
+- **交付物自动去痕**：所有对外交付或归档的 `.docx` / `.pptx` / `.pdf` 及终稿图，统一走 [`scripts/clean_metadata.py`](../scripts/clean_metadata.py) 清洗库/Agent/假时间戳指纹并通过 `--audit` 零命中复验。
 - **科研制图双通道**：
   - 流程图、机械/硬件/系统架构框图 → `drawio-diagram` + [`tools/drawio-helper/drawio_helper.py`](../tools/drawio-helper/drawio_helper.py)（导出嵌入可编辑 XML 的矢量 PDF/SVG + 高清 PNG 视觉自检）。
   - 论文统计数据图 → `tavotto-figure`（出版级宽高/字体/最小字号规范化）。

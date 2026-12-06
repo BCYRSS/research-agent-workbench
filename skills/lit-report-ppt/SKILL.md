@@ -7,11 +7,10 @@ description: 文献研读-组会汇报版（含研读报告、≤15 页无红线
 
 ## 工具定位与公共资产
 - **适用场景**：组会单篇文献汇报，或几篇相关文献的专题/小综述汇报。
-- **公共固定资产**（位于 `<WORKSPACE_DIR>\shared\templates\`）：
-  - **PPT 母版**：`<WORKSPACE_DIR>\shared\templates\master_template.pptx`（建议提前放入自己课题组的标准 16:9 母版，并配置好 `noProof="1"`）；
-  - **标准范例**：`<WORKSPACE_DIR>\shared\templates\example_template.pptx`（可选）；
-  - **研读模板**：`<WORKSPACE_DIR>\shared\templates\文献研读报告_标准模板.md`；
-  - **Python 辅助库**：`<WORKSPACE_DIR>\shared\templates\ppt_helper.py`（封装了字体锁定、去红波浪线 `noProof="1"`、去 `• ` 圆点符号、原生 `<a:fld>` 页码修复、等比居中插图、底部栏生成及就地修改备份函数）；
+- **公共固定资产**：
+  - **PPT 母版与范例**（位于 `<WORKSPACE_DIR>\shared\templates\ppt\`，按场景选型见 `shared/templates/ppt/README.md`）：`master_template.pptx`（16:9 标准母版，内置 `noProof="1"`）、`example_template.pptx`（可选）；
+  - **研读模板**：`<WORKSPACE_DIR>\shared\templates\markdown\文献研读报告_标准模板.md`；
+  - **Python 辅助库**：`<WORKSPACE_DIR>\shared\scripts\ppt_helper.py`（封装了字体锁定、去红波浪线 `noProof="1"`、去 `• ` 圆点符号、原生 `<a:fld>` 页码修复、等比居中插图、底部栏生成及保存自动清洗文档元数据）；
   - **固定署名**：汇报人 `<你的姓名>` ｜ 指导教师 `<导师姓名>`（使用前替换为自己信息）。
 - **执行节奏铁律**：**一步一步来**（先出报告与大白话讲透 → 确认后再出 PPT → 审阅/手动微调后就地修改 → 最后出配套大白话演讲稿；**不做组会问答小抄**）。
 
@@ -21,7 +20,7 @@ description: 文献研读-组会汇报版（含研读报告、≤15 页无红线
 
 ### 第一步：主智能体精读 PDF 撰写《文献研读报告.md》 + DeepSeek 直接审读 `.md`
 1. 在 `<WORKSPACE_DIR>\sessions\<YYYY-MM-DD>_<主题简称>_<会话短ID>\outputs\` 下创建会话产出目录。
-2. 严格套用 `<WORKSPACE_DIR>\shared\templates\文献研读报告_标准模板.md`（`〇～十一 + 附` 全套结构，保留 `## 目录` 锚点，删除模板顶部说明块），对照英文 PDF 原文与图表撰写《文献研读报告_<简称>.md》（核准所有实验数字、粒径、浓度、流速、采样周期、准确率等；将结合个人课题方向的启发留在报告第七节供自读参考）。
+2. 严格套用 `<WORKSPACE_DIR>\shared\templates\markdown\文献研读报告_标准模板.md`（`〇～十一 + 附` 全套结构，保留 `## 目录` 锚点，删除模板顶部说明块），对照英文 PDF 原文与图表撰写《文献研读报告_<简称>.md》（核准所有实验数字、粒径、浓度、流速、采样周期、准确率等；将结合个人课题方向的启发留在报告第七节供自读参考）。
 3. 调用 `<TOOLS_DIR>\dsh-review\dsh_review.py` 让 DeepSeek（`deepseek-flash` `high` 推理只读模式）**直接读取该 `研读报告_<简称>.md`** 进行交叉审稿，并根据审稿意见修订报告；修订定稿后**立即在本步同步保存一份纯净 `.md` 副本至 `<OBSIDIAN_VAULT>\01_研读报告\研读报告_<简称>.md`**（综述类入 `02_深度调研与综述\`，仅纯 Markdown、不拷贝图片或缓存，不等到后续 PPT 全部完成才输出）。
 
 ### 第二步：先用最浅显的大白话讲明白文献
@@ -49,11 +48,12 @@ description: 文献研读-组会汇报版（含研读报告、≤15 页无红线
 - **最后 1 页（封底致谢）**：敬请各位老师、同学批评指正！
 
 #### 2. 永久排版与防呆铁律
-1. **一劳永逸消除红色波浪线（必执行）**：生成或修改 PPT 时必须调用 `ppt_helper.py` 的 `finalize_and_save()`（写入 `noProof="1"`）。
-2. **零 AI 痕迹**：严禁出现 `• ` 圆点符号、Emoji、AI 装饰图标、人为水印、作者名后的 `*` 号；统一使用 `1.` `2.`、`1、` `2、` 或分段小标题。
-3. **字体与配色**：统一清晰字体（如 `微软雅黑`），使用原生 `<a:fld>` 页码域防止重影。
-4. **真机导出 PNG 视觉核验**：每次生成或修改后，调用本地 PowerPoint COM 接口导出 PNG 到 `outputs\preview\`，用 `read_file` 检视文字是否溢出或压线。
-5. **保护用户手动修改（就地修改铁律）**：一旦人工在 PowerPoint 中调整并保存过 `.pptx`，后续修改**必须先备份到 `_backup\<相对路径>`，再直接加载用户保存的 `.pptx` 进行局部就地修改**，严禁从空白母版覆盖。
+1. **一劳永逸消除红色波浪线与清元信息（必执行）**：生成或修改 PPT 时必须调用 `<WORKSPACE_DIR>\shared\scripts\ppt_helper.py` 的 `finalize_and_save()`（写入 `noProof="1"` 并自动清洗文档属性元数据）。
+2. **幽灵大纲检验（Ghost Deck Test）与控字数**：先串联每页结论型主标题确认论证连贯再制作；每页坚持精简短语、优先「图左文右」，禁堆大段复制粘贴文本与无意义装饰图标；
+3. **零 AI 痕迹**：严禁出现 `• ` 圆点符号、Emoji、AI 装饰图标、人为水印、作者名后的 `*` 号；统一使用 `1.` `2.`、`1、` `2、` 或分段小标题。
+4. **字体与配色**：统一清晰字体（如 `微软雅黑`），使用原生 `<a:fld>` 页码域防止重影。
+5. **真机导出 PNG 视觉核验**：每次生成或修改后，调用本地 PowerPoint COM 接口导出 PNG 到 `outputs\preview\`，用 `read_file` 检视文字是否溢出或压线。
+6. **保护用户手动修改（就地修改铁律）**：一旦人工在 PowerPoint 中调整并保存过 `.pptx`，后续修改**必须先备份到 `_backup\<相对路径>`，再直接加载用户保存的 `.pptx` 进行局部就地修改**，严禁从空白母版覆盖。
 
 ### 第五步：生成配套逐页大白话口播演讲稿
 - 待确认 PPT 定稿后，按最终页码 `P1..PN` 生成一一对应的 `outputs\组会汇报演讲稿_<简称>.md`（纯口语化大白话、标注每页建议时长；**不附组会问答小抄**），同步纯净副本至 `<OBSIDIAN_VAULT>\04_汇报演讲与课程文稿\`，并更新 `logs\session-log.md`。

@@ -14,8 +14,6 @@ from pathlib import Path
 DEFAULT_DRAWIO_PATHS = (
     r"C:\Program Files\draw.io\draw.io.exe",
     os.path.join(os.environ.get("LOCALAPPDATA", ""), r"Programs\draw.io\draw.io.exe"),
-    r"E:\应用\Drawio\draw.io\draw.io.exe",
-    r"E:\应用\draw.io\draw.io.exe",
 )
 
 FORMAT_EXT = {

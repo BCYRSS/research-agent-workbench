@@ -8,6 +8,7 @@ description: 使用本地 DeepSeek Harness (dsh headless) 在只读模式下对�
 ## 前置条件
 - 已配置 `%USERPROFILE%\.dsh\profiles\headless\cordis.patch.yml`（`provider: deepseek-official`、`model: deepseek-flash`、`reasoningEffort: high`，默认开启 1M 上下文 `contextWindow: 1048576`），并在环境变量设置 `DEEPSEEK_API_KEY`（及按需设置 `DSH_CMD` / `DSH_WORK_DIR`）。
 - 助手脚本位于 `<TOOLS_DIR>\dsh-review\dsh_review.py`（建议将 DSH 默认工作区设在独立的 `<DSH_WORK_DIR>`，与主科研工作区隔离且防递归）。
+- **按需参考清单**：撰写深度审稿/投稿前质检 `review_prompt.txt` 或复核修订闭环时，先读 `references/review_checklist.md`（含四维审稿视角、Devil's Advocate 挑刺、AI 腔/格式预检及证据门控）。
 
 ## 执行步骤
 

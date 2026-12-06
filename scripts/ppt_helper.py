@@ -7,11 +7,12 @@ from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.oxml import parse_xml
 from pptx.oxml.ns import nsdecls, qn
 
-# Customize via environment variables or place master_template.pptx / toc_template.pptx next to this helper.
+# Customize via environment variables or place master_template.pptx / toc_template.pptx under shared/templates/ppt/.
 HERE = os.path.dirname(os.path.abspath(__file__))
-TEMPLATE_BASE = os.environ.get('PPT_MASTER_TEMPLATE', os.path.join(HERE, 'master_template.pptx'))
-TEMPLATE_EXAMPLE = os.environ.get('PPT_EXAMPLE_TEMPLATE', os.path.join(HERE, 'example_template.pptx'))
-TOC_TEMPLATE_BASE = os.environ.get('PPT_TOC_TEMPLATE', os.path.join(HERE, 'toc_template.pptx'))
+TMPL_PPT_DIR = os.path.join(os.path.dirname(HERE), 'templates', 'ppt')
+TEMPLATE_BASE = os.environ.get('PPT_MASTER_TEMPLATE', os.path.join(TMPL_PPT_DIR, 'master_template.pptx'))
+TEMPLATE_EXAMPLE = os.environ.get('PPT_EXAMPLE_TEMPLATE', os.path.join(TMPL_PPT_DIR, 'example_template.pptx'))
+TOC_TEMPLATE_BASE = os.environ.get('PPT_TOC_TEMPLATE', os.path.join(TMPL_PPT_DIR, 'toc_template.pptx'))
 
 FONT = '微软雅黑'
 C_GREEN = RGBColor(0x00, 0x7A, 0x37)
@@ -267,10 +268,19 @@ def fix_slide_numbers(prs, include_last=False):
                         p_el.append(r_el)
 
 
-def finalize_and_save(prs, out_path, backup_path=None, include_last_page_num=False):
+def finalize_and_save(prs, out_path, backup_path=None, include_last_page_num=False, author=None, clean_meta=True):
     if backup_path and os.path.exists(out_path):
         os.makedirs(os.path.dirname(backup_path), exist_ok=True)
         shutil.copy2(out_path, backup_path)
     fix_slide_numbers(prs, include_last=include_last_page_num)
     strip_red_wavy_and_bullets(prs)
     prs.save(out_path)
+    if clean_meta:
+        import sys
+        if HERE not in sys.path:
+            sys.path.insert(0, HERE)
+        from clean_metadata import DEFAULT_AUTHOR, clean_ooxml_file
+        clean_ooxml_file(
+            out_path if hasattr(out_path, 'suffix') else __import__('pathlib').Path(out_path),
+            author=author or DEFAULT_AUTHOR,
+        )

@@ -29,9 +29,10 @@
 - **云端 Qoder 双模联动（可选）**：按 `qoder-cross-review` Skill 调用 `<TOOLS_DIR>\qoder-review\qoder_bridge.py` 走 SSH 调度个人云端主机：`--mode review` 跑只读异构三方盲审（默认放开 `WebSearch`/`WebFetch` 1～4 轮受控核查，支持多 `--target` 连带上传已公开/已脱敏原文献与数据，禁传涉密/未发表数据，自动复用 `doc2x`）；`--mode dev` 委托编写个人主页、Nginx 与纯 Python 定时脚本（走 `git` 留痕，严禁在无人值守爬虫中写入套餐订阅 Key）。
 - **文献检索与检索式构建**：先用 `paper-lookup`（MIT 开源学术 API 技能）查 OpenAlex/Crossref/Europe PMC 获取真 DOI 与真实英文术语；再用 `lit-query-builder` 精炼输出 WoS/Scopus/ScienceDirect/知网/万方标准布尔检索式与直达链接（配合校内权限检索或 `.ris/.bib` 批量筛重）。
 - **Obsidian 自动归档与目录规范**：重要 `.md` 终稿定稿后，须**自动按内容分类同步纯净 `.md` 副本**至 `<OBSIDIAN_VAULT>` 对应目录（`01_研读报告\` 单篇精读；`02_深度调研与综述\` 跨文献综述与深度调研；`03_长期课题与开题\` 仅长期主线课题/开题/学位论文建项目子夹；`04_汇报演讲与课程文稿\` 演讲稿、规划与课程论文；`05_工作流与系统手册\` 工具与流程手册；禁拷图片/缓存，后续修订同步覆盖）。全篇须用规范 `# / ## / ###` 标题以适配大纲面板，**超过 3 个二级章节（`##`）的中长篇文稿顶部加 `## 目录`（使用 Obsidian 原生 `[[#章节标题]]` 锚点，禁用 `[TOC]`）**。
-- **文献研读双体系**（**研读报告统一套用 `shared/templates/文献研读报告_标准模板.md`，经 DSH 审稿修订定稿即同步 `<OBSIDIAN_VAULT>\01_研读报告\`**）：
+- **文献研读双体系**（**研读报告统一套用 `shared/templates/markdown/文献研读报告_标准模板.md`，经 DSH 审稿修订定稿即同步 `<OBSIDIAN_VAULT>\01_研读报告\`**）：
   - **自读模式（`lit-study-self`）**：主智能体直读英文 PDF 写《文献研读报告.md》→ DSH 直读该 `.md` 审稿修订并同步 Obsidian → 大白话讲透并互动答疑（不做 PPT/演讲稿）。
   - **组会汇报模式（`lit-report-ppt`）**：按步推进——先研读、DSH 审修并同步 Obsidian，大白话讲透 → 提取原图（保留 PDF 原图自带版权水印）、查封面及学者信息（华人查实中文名/母校/头衔，名后不加 `*`）→ 基于模板与 `ppt_helper.py` 生成或先备份再就地修改 **≤15 页** PPT（总结页零个人启发）→ 定稿后写大白话演讲稿并同步 `<OBSIDIAN_VAULT>\04_汇报演讲与课程文稿\`。
-- **PPT 永久去红线与自检**：生成或修改任何 PPT 必调 `shared/templates/ppt_helper.py` 的 `finalize_and_save()`（写入 `noProof="1"` 并清除 `• ` 与页码重影），并用本地 PowerPoint COM 导出 PNG 自检排版。
+- **PPT 永久去红线与自检**：生成或修改任何 PPT 必调 `shared/scripts/ppt_helper.py` 的 `finalize_and_save()`（写入 `noProof="1"`、清除 `• `/页码重影并自动清洗元数据），并用本地 PowerPoint COM 导出 PNG 自检排版。
+- **交付文件元数据清洗**：凡输出或归档至 `shared/finals/` 的 `.docx`、`.pptx`、`.pdf` 及交稿图，生成或转 PDF 后须调用 `shared/scripts/clean_metadata.py` 自动清洗库指纹（`python-docx`/`python-pptx`/`Steve Canny`/`Antigravity`/`diagrams.net`/2013 假日期/0～1 分钟时长/XMP/旧模板作者与批注），保留实际作者姓名并通过 `--audit` 零命中复验。
 - **Draw.io 流程与设备框图**：按 `drawio-diagram` Skill 调用 `<TOOLS_DIR>\drawio-helper\drawio_helper.py` 驱动本地 Draw.io Desktop 导出内嵌源码的高清 PNG/PDF/SVG 并视觉自检排版；数据统计图走 `tavotto-figure`。
 - **GitHub 私有工作台同步（可选）**：修改双区 `AGENTS.md`、定制 Skills、`shared/templates/`、`shared/scripts/`、`shared/notes/`、DSH 配置补丁或工具脚本后，运行自己的私有库 `Sync-GitHubWorkbench.ps1` 完成脱敏检查并推送。

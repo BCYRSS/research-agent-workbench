@@ -24,9 +24,10 @@
    - [`tools/qoder-review/qoder_bridge.py`](./tools/qoder-review/qoder_bridge.py)：可选通过 SSH 调度云端 Qoder CN CLI，在隔离目录对非涉密素材进行异构三方盲审（已放开只读 `WebSearch`/`WebFetch` 核查，支持多 `--target` 连带上传原文献/原数据）或云端纯 Python / 网页脚本开发（全参数支持环境变量覆盖）。
 5. **复杂科研 PDF 自动走 Doc2X 预解析 + 缓存复用**  
    英文双栏论文里的化学式、数学公式与跨页三线表交给 `doc2x` CLI 自动转成带 LaTeX 的 Markdown，并按 SHA-256 与 `--reuse` 缓存复用，避免重复消耗页数额度。
-6. **标准化精读 + 组会 PPT 去红线 + 科研流程图无头导出**  
-   - [`templates/文献研读报告_标准模板.md`](./templates/文献研读报告_标准模板.md)：统一精读结构（〇 基本信息 ～ 十一 参考文献 + 附：个人笔记），适配机理/工程设备/方法综述三类论文；
-   - [`templates/ppt_helper.py`](./templates/ppt_helper.py)：自动清除 PowerPoint 红色拼写波浪线（`noProof="1"`）、AI 列表圆点（`• `）及原生页码重影（兼容多 placeholder 索引），并封装学术三线表与克隆母版页工具；
+6. **标准化精读 + 组会 PPT 去红线 + 科研流程图无头导出 + 交付去痕**：
+   - [`templates/markdown/文献研读报告_标准模板.md`](./templates/markdown/%E6%96%87%E7%8C%AE%E7%A0%94%E8%AF%BB%E6%8A%A5%E5%91%8A_%E6%A0%87%E5%87%86%E6%A8%A1%E6%9D%BF.md)：统一精读结构（〇 基本信息 ～ 十一 参考文献 + 附：个人笔记），适配机理/工程设备/方法综述三类论文；
+   - [`scripts/ppt_helper.py`](./scripts/ppt_helper.py) & [`scripts/build_toc_digest_ppt.py`](./scripts/build_toc_digest_ppt.py)：自动清除 PowerPoint 红色拼写波浪线（`noProof="1"`）、AI 列表圆点（`• `）及原生页码重影，并保存即触发元数据去痕；
+   - [`scripts/clean_metadata.py`](./scripts/clean_metadata.py)：对交付的 `.docx` / `.pptx` / `.pdf`（含 XMP）/ `.png` / `.drawio` 一键清洗开源库、Agent、假日期与异常时长指纹（`--audit` 零命中复验）；
    - [`tools/drawio-helper/drawio_helper.py`](./tools/drawio-helper/drawio_helper.py)：驱动本地 Draw.io Desktop 无头导出高清 PNG（3 倍缩放）+ 裁边矢量 PDF + 内嵌源码 SVG，并强制视觉自检排版。
 7. **24/7 零 LLM Token 顶刊雷达 + NotebookLM 双语自动喂料**  
    - [`scripts/cloud-journal-tracker/`](./scripts/cloud-journal-tracker/README.md)：在低配云端 ECS 以纯 Python（RSS + Crossref + OpenAlex/Europe PMC）定时抓取期刊目录与摘要，0 LLM Token 消耗，输出随机 Token 保护的静态网页与月度 `.md` 归档；
@@ -59,10 +60,16 @@
 │   ├── qoder-cross-review/                # 可选：SSH 调度云端 Qoder CLI 三方盲审与纯 Python/网页开发
 │   └── drawio-diagram/                    # 本地 Draw.io 流程图/设备框图无头导出工作流
 ├── templates/
-│   ├── 文献研读报告_标准模板.md            # 统一文献研读报告模板（〇～十一 + 附）
-│   └── ppt_helper.py                      # python-pptx 去红波浪线与通用排版辅助库
+│   ├── README.md                          # 多格式模板库总索引与分区规范
+│   ├── markdown/                          # 文献研读报告标准模板（〇～十一 + 附）与说明
+│   ├── ppt/                               # PPT 制片规范卡（放入你自己的 .pptx 母版）
+│   └── drawio/                            # Draw.io 官方工程/流程底稿引入指引
 ├── scripts/
+│   ├── clean_metadata.py                  # Office/PDF/PNG/Draw.io 隐藏元数据审计与自动清洗
+│   ├── ppt_helper.py                      # python-pptx 去红波浪线与自动去痕辅助库
+│   ├── build_toc_digest_ppt.py            # 期刊目录分享 PPT 自动化生成脚本
 │   ├── cloud-journal-tracker/             # 零 LLM Token 24/7 纯 Python 顶刊目录与学科动态追踪器
+│   ├── stylekit-bridge/                   # 全站主题换肤桥接组件（151 套主题，零 CORS）
 │   ├── gas_notebooklm_sync.js             # Google Apps Script 免费双语翻译 -> Google Docs（NotebookLM 源）
 │   └── Pull-CloudJournals.ps1             # 一键通过 SSH/SCP 拉取云端月度论文归档至本地
 ├── notes/
@@ -102,7 +109,7 @@ git clone https://github.com/<你的用户名>/<你的仓库名>.git D:\AGYTools
 ### 第 4 步：安装 Skills、模板与环境变量
 1. 把 `skills/` 下的自定义工作流文件夹复制到 `%USERPROFILE%\.gemini\config\skills\`；
 2. 按 [`BOOTSTRAP.md`](./BOOTSTRAP.md) 中的 Git `sparse-checkout` 命令按需单独安装 `K-Dense-AI/scientific-agent-skills` 的 `skills/paper-lookup`（避免一次性塞入上百个无关技能消耗系统提示词 Token）；
-3. 把 `templates/ppt_helper.py` 和 `templates/文献研读报告_标准模板.md` 复制到 `<WORKSPACE_DIR>\shared\templates\`，并放一张你自己的组会 `.pptx` 母版进去（修改 `ppt_helper.py` 顶部 `TEMPLATE_BASE` 或设置 `PPT_MASTER_TEMPLATE` 环境变量）；
+3. 把 `scripts/*` 复制到 `<WORKSPACE_DIR>\shared\scripts\`，把 `templates/markdown/文献研读报告_标准模板.md` 复制到 `<WORKSPACE_DIR>\shared\templates\markdown\`，并在 `shared\templates\ppt\` 放入你自己的组会 `.pptx` 母版（通过 `PPT_MASTER_TEMPLATE` / `PPT_TOC_TEMPLATE` 环境变量或默认命名 `master_template.pptx` 指定）；
 4. 按需设置系统环境变量（**密钥与个人配置只放环境变量或本地私有文件，绝不写进公共仓库**）：
    - `DEEPSEEK_API_KEY`：DeepSeek API Key（DSH 审稿）
    - `OPENALEX_API_KEY`：OpenAlex 免费 API Key（提高文献检索速率上限）
@@ -137,7 +144,7 @@ git clone https://github.com/<你的用户名>/<你的仓库名>.git D:\AGYTools
 - **[jgraph/drawio-desktop](https://github.com/jgraph/drawio-desktop)**（`Apache-2.0`）：`tools/drawio-helper/` 调用本地官方 Draw.io Desktop 客户端的无头 `--export` / `--normalize` 能力实现矢量图表导出。
 - **[K-Dense-AI/scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills)**（`MIT` / K-Dense Inc., `arXiv:2609.00065`）：推荐使用其 `paper-lookup` 技能连接 18 个开放学术接口实现真 DOI 校验（仓库内未打包其代码，建议按 `BOOTSTRAP.md` 单目录稀疏安装）。
 - **[Doc2X / `@noedgeai-org/doc2x-cli`](https://doc2x.noedgeai.com/help/zh-cn/api/doc2x-cli.html)**：`tools/dsh-review/` 集成其官方 CLI 完成科研 PDF/图片的 Markdown + LaTeX 预解析与 `--reuse` 缓存复用。
-- **[python-pptx](https://github.com/scanny/python-pptx)**（`MIT`）：`templates/ppt_helper.py` 基于其实现 PPTX 编程生成与 OpenXML 拼写红线清理。
+- **[python-pptx](https://github.com/scanny/python-pptx)**（`MIT`）：`scripts/ppt_helper.py` 基于其实现 PPTX 编程生成与 OpenXML 拼写红线清理。
 - **[yanggoumao2/paperscroll](https://github.com/yanggoumao2/paperscroll)**（`MIT`）：`scripts/cloud-journal-tracker/glance.py` 与刷卡双模交互借鉴并适配自其规则摘要拆句（Problem/Method/Result）与阅读界面设计。
 - **[AnxForever/stylekit](https://github.com/AnxForever/stylekit)**（`MIT`）：`scripts/cloud-journal-tracker/templates/index.html` 借鉴并融入其 `Glassmorphism`（玻璃拟态控件）与 `E-Ink`（电子纸阅读主题）设计变量。
 - **DeepSeek Harness (`dsh`)**：`tools/dsh-review/` 借助其官方无头只读模式完成跨模型交叉审稿；`configs/dsh/desktop/package.json` 中记录了原桌面端按需安装的实验市场与人格扩展包名（`@deepseek-ai/dsh-experimental-plugin-market-bundle`、`Xilin3/dsh-prompt-persona`）。

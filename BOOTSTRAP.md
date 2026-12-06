@@ -60,10 +60,9 @@ Fork 并克隆本仓库后，按下面路径对应还原即可（`AntigravityPro
 | `rules/dsh/AGENTS.md` | `<DSH_WORK_DIR>\AGENTS.md` | DSH 独立工作区规范 |
 | `configs/dsh/desktop/*` | `%USERPROFILE%\.dsh\profiles\desktop\` | DSH 桌面端配置补丁 |
 | `configs/dsh/headless/*` | `%USERPROFILE%\.dsh\profiles\headless\` | DSH 无头审稿模型配置（`deepseek-flash` `high` + 1M 上下文） |
-| `skills/*` | `%USERPROFILE%\.gemini\config\skills\` | 定制与精简版 Skills（`lit-query-builder`、`lit-study-self`、`lit-report-ppt`、`dsh-cross-review`、`qoder-cross-review`、`drawio-diagram`） |
-| `templates/ppt_helper.py` | `<WORKSPACE_DIR>\shared\templates\ppt_helper.py` | PPT 去红线工具（需自备 `.pptx` 母版） |
-| `templates/文献研读报告_标准模板.md` | `<WORKSPACE_DIR>\shared\templates\文献研读报告_标准模板.md` | 统一文献精读 Markdown 模板（`〇～十一 + 附`） |
-| `scripts/Pull-CloudJournals.ps1` | `<WORKSPACE_DIR>\shared\scripts\Pull-CloudJournals.ps1` | 拉取云端顶刊月度归档到本地（可选） |
+| `skills/*` | `%USERPROFILE%\.gemini\config\skills\` | 定制与精简版 Skills（`lit-query-builder`、`lit-study-self`、`lit-report-ppt`、`dsh-cross-review` + `references/review_checklist.md`、`qoder-cross-review`、`drawio-diagram`） |
+| `templates/markdown/文献研读报告_标准模板.md` | `<WORKSPACE_DIR>\shared\templates\markdown\文献研读报告_标准模板.md` | 统一文献精读 Markdown 模板（`〇～十一 + 附`） |
+| `scripts/*` | `<WORKSPACE_DIR>\shared\scripts\` | 科研通用脚本（含 `clean_metadata.py`、`ppt_helper.py`、`build_toc_digest_ppt.py`、`stylekit-bridge` 与可选云端拉取/GAS 同步） |
 | `scripts/gas_notebooklm_sync.js` | Google Apps Script 在线项目 | 每日免费双语翻译并追加至 Google Docs（默认不发 Gmail，可选） |
 | `scripts/cloud-journal-tracker/*` | 云主机 `/root/workspace/journal-tracker/` | 24/7 纯 Python 顶刊雷达服务（可选，见目录内 `README.md`） |
 | `notes/*` | `<WORKSPACE_DIR>\shared\notes\` | 跨方向通用工作流与方法论笔记 |
