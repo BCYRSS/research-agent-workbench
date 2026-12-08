@@ -40,8 +40,9 @@ python -c "from urllib.parse import quote; q='(微塑料+微塑料颗粒)*(微�
 python -c "from urllib.parse import quote; q='(微塑料 OR 微塑料颗粒) AND (微波 OR 微流控)'; print('https://s.wanfangdata.com.cn/paper?q=' + quote(f'主题:({q})', safe='()'))"
 ```
 - 交付前检查：CNKI 检索式长度 `<= 99` 字符；生成链接不得包含未编码中文、空格或换行；仅以 `[点击直达检索结果](URL)` 形式交付。
+- **PowerShell 5.1 注意**：运行含中文或嵌套引号的复杂脚本时，改用 `@' ... '@ | python -` 或独立 `.py` 文件，避免 `python -c` 引号拆裂或乱码。
 
 ---
 
 ## 检索后接力提醒
-- 使用学校权限在网页查完后：**单篇精读**用 Zotero Connector 入库（建议配合 `ZotMoov` 自动外移纯 PDF 至 `<ZOTERO_PDF_DIR>`）；**大批量筛选（如综述/开题）**可导出 `.ris` / `.bib` 交由本地脚本查重排序，再进入 `lit-study-self` 或 `lit-report-ppt`。
+- **批量摸底与自动入库（推荐）**：直接衔接 `lit-sweep-zotero`，通过 `ego-browser` 在已登录校内 WoS/知网导出 `.ris`，合并 OpenAlex 引文滚雪球后由 `shared/scripts/zotero_push.py` 自动建夹去重推入 Zotero；**单篇随手收藏**可用 Zotero Connector（建议配合 `ZotMoov` 自动外移纯 PDF 至 `<ZOTERO_PDF_DIR>`）。筛选定稿后进入 `lit-study-self` 或 `lit-report-ppt`。
