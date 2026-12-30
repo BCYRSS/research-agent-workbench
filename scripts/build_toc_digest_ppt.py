@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a Journal TOC Share PPTX from a 3-slide master template (cover, featured, other list)."""
+"""Build a Journal TOC Share PPTX strictly from toc_digest_template.pptx."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from pathlib import Path
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
-from pptx.util import Inches
+from pptx.util import Inches, Pt
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ppt_helper as ph  # noqa: E402
@@ -39,14 +39,13 @@ def remove_shape_by_text(slide, needle: str) -> tuple[float, float, float, float
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Generate Journal TOC PPTX from a 3-slide master template")
+    ap = argparse.ArgumentParser(description="Generate Journal TOC PPTX using faithful SUT EnvChem template")
     ap.add_argument("--input", default="", help="Local JSON file (articles list or data.json payload)")
     ap.add_argument("--url", default="", help="Remote data.json URL if --input is omitted")
-    ap.add_argument("--template", default=ph.TOC_TEMPLATE_BASE, help="3-slide TOC master .pptx path")
     ap.add_argument("--journal", default="", help="Optional journal_key filter (e.g. NComms, WR, CEJ)")
     ap.add_argument("--journal-title", default="", help="Display journal title on cover slide")
     ap.add_argument("--period", default="", help="Issue period string, e.g. （2026 年 11 月）")
-    ap.add_argument("--presenter", default=os.environ.get("WORKBENCH_AUTHOR", "Presenter"))
+    ap.add_argument("--presenter", default="白 云 杉")
     ap.add_argument("--date", default=dt.date.today().strftime("%Y 年 %m 月 %d 日"))
     ap.add_argument("--cover", default="", help="Optional journal cover image file path")
     ap.add_argument("--featured", type=int, default=8, help="Max detailed P2-style slides")
@@ -71,7 +70,7 @@ def main() -> None:
     period_str = args.period or dt.date.today().strftime("（%Y 年 %m 月）")
     base_url = args.url.rsplit("/", 1)[0] + "/" if args.url else ""
 
-    prs = Presentation(args.template)
+    prs = Presentation(ph.TOC_TEMPLATE_BASE)
     sl_cover = prs.slides[0]
     for sh in sl_cover.shapes:
         if sh.name == "文本框 4" and sh.has_text_frame:
@@ -94,7 +93,7 @@ def main() -> None:
     if args.cover and Path(args.cover).is_file():
         box = remove_shape_by_text(sl_cover, "当期期刊封面图片占位区")
         if box:
-            ph.add_fitted_pic(sl_cover, args.cover, *box)
+            ph.add_fitted_pic(sl_cover, args.cover, 8.48, 1.66, 4.15, 4.84)
 
     # Sort with figured/starred articles first for featured pages
     ordered = sorted(articles, key=lambda a: (0 if a.get("fig") else 1, -(a.get("score") or 0)))
@@ -125,18 +124,29 @@ def main() -> None:
                 (" ".join(x for x in (z.get("method"), z.get("result")) if x) or z.get("abstract") or (art.get("abstract") or "")[:360]).strip(),
             )
 
-            # Layout coordinates calibrated to 16:9 slide frame
-            tb_en = sl.shapes.add_textbox(Inches(0.55), Inches(0.72), Inches(12.25), Inches(0.77))
+            en_title = art.get("title", "")
+            en_len = len(en_title)
+            en_size = 18.5 if en_len <= 82 else (17.0 if en_len <= 135 else 15.8)
+            is_two_line_en = en_len > 82
+            is_three_line_en = en_len > 215
+
+            tb_en = sl.shapes.add_textbox(Inches(0.55), Inches(0.68), Inches(12.25), Inches(0.82))
             tb_en.text_frame.word_wrap = True
-            ph.add_run(tb_en.text_frame.paragraphs[0], art.get("title", ""), size=18 if len(art.get("title", "")) > 95 else 20, bold=True, color=ph.C_DARK)
+            ph.add_run(tb_en.text_frame.paragraphs[0], en_title, size=en_size, bold=True, color=ph.C_DARK)
 
-            tb_zh = sl.shapes.add_textbox(Inches(0.55), Inches(1.34), Inches(12.25), Inches(0.44))
+            zh_title = z.get("title") or "（待补中文译名）"
+            zh_top = 1.46 if is_three_line_en else (1.33 if is_two_line_en else 1.07)
+            zh_len = len(zh_title)
+            zh_size = 17.5 if zh_len <= 34 else (15.8 if zh_len <= 42 else 14.2)
+            is_two_line_zh = zh_len > 48
+            tb_zh = sl.shapes.add_textbox(Inches(0.55), Inches(zh_top), Inches(12.25), Inches(0.58 if is_two_line_zh else 0.42))
             tb_zh.text_frame.word_wrap = True
-            ph.add_run(tb_zh.text_frame.paragraphs[0], z.get("title") or "（待补中文译名）", size=19, bold=True, color=RGBColor(0xFF, 0x00, 0x00))
+            ph.add_run(tb_zh.text_frame.paragraphs[0], zh_title, size=zh_size, bold=True, color=RGBColor(0xFF, 0x00, 0x00))
 
-            tb_au = sl.shapes.add_textbox(Inches(0.55), Inches(1.76), Inches(12.20), Inches(0.32))
+            au_top = zh_top + (0.62 if is_two_line_zh else 0.38)
+            tb_au = sl.shapes.add_textbox(Inches(0.55), Inches(au_top), Inches(12.20), Inches(0.30))
             tb_au.text_frame.word_wrap = True
-            ph.add_run(tb_au.text_frame.paragraphs[0], art.get("authors") or "", size=13.5, color=ph.C_DARK)
+            ph.add_run(tb_au.text_frame.paragraphs[0], art.get("authors") or "", size=13.0, color=ph.C_GRAY)
 
             fig_rel = art.get("fig") or ""
             fig_local = None
@@ -153,41 +163,75 @@ def main() -> None:
                     except Exception:
                         fig_local = None
             has_fig = fig_local is not None and fig_local.is_file()
+            bg_out = bg_txt or "见正文摘要。"
+            content_out = body_txt or "见正文摘要。"
+            txt_len = len(bg_out) + len(content_out)
+            body_size = 14.5 if txt_len < 360 else 13.8
+            body_est = 2.22 if txt_len >= 390 else (2.00 if txt_len >= 340 else (1.82 if txt_len >= 290 else 1.64))
+            fig_top = au_top + 0.32
+            fig_max_h = min(3.15, max(2.45, 6.84 - body_est - 0.10 - fig_top))
             if has_fig:
-                ph.add_fitted_pic(sl, str(fig_local), 0.45, 2.12, 12.40, 2.42)
+                ph.add_fitted_pic(sl, str(fig_local), 0.35, fig_top, 12.60, fig_max_h)
 
-            body_top = 4.60 if has_fig else 2.25
-            body_h = 2.65 if has_fig else 4.90
-            tb_body = sl.shapes.add_textbox(Inches(0.30), Inches(body_top), Inches(12.70), Inches(body_h))
+            body_top = (fig_top + fig_max_h + 0.10) if has_fig else (au_top + 0.38)
+            body_h = max(1.85, 6.88 - body_top)
+            tb_body = sl.shapes.add_textbox(Inches(0.35), Inches(body_top), Inches(12.60), Inches(body_h))
             tb_body.text_frame.word_wrap = True
             p0 = tb_body.text_frame.paragraphs[0]; p0.alignment = PP_ALIGN.JUSTIFY
-            ph.add_run(p0, "研究背景：", size=15, bold=True, color=ph.C_DARK)
-            ph.add_run(p0, bg_txt or "见正文摘要。", size=15, color=ph.C_DARK)
+            p0.space_after = Pt(5)
+            ph.add_run(p0, "研究背景：", size=body_size, bold=True, color=ph.C_DARK)
+            ph.add_run(p0, bg_out, size=body_size, color=ph.C_DARK)
             p1 = tb_body.text_frame.add_paragraph(); p1.alignment = PP_ALIGN.JUSTIFY
-            ph.add_run(p1, "研究内容：", size=15, bold=True, color=ph.C_DARK)
-            ph.add_run(p1, body_txt or "见正文摘要。", size=15, color=ph.C_DARK)
+            ph.add_run(p1, "研究内容：", size=body_size, bold=True, color=ph.C_DARK)
+            ph.add_run(p1, content_out, size=body_size, color=ph.C_DARK)
 
-        # Render rest in chunks of 6 per slide matching P16 layout
-        chunk_size = 6
-        start_no = 1
-        for i in range(0, len(rest), chunk_size):
-            batch = rest[i : i + chunk_size]
+        # Pack remaining articles tightly by estimated height (~2 lines clear of y=6.95" page num)
+        def est_entry_height(no: int, title_en: str, title_zh: str) -> float:
+            en_full = f"{no}、{title_en}"
+            en_lines = max(1, (len(en_full) + 117) // 118)
+            if title_zh:
+                zh_units = sum(1.0 if ord(ch) > 127 else 0.54 for ch in title_zh)
+                zh_lines = max(1, int((zh_units + 69.0) // 70.0))
+            else:
+                zh_lines = 0
+            return (en_lines + zh_lines) * 0.200 + 0.048
+
+        batches = []
+        cur_batch = []
+        cur_h = 0.14
+        max_content_h = 5.96
+        for k, art in enumerate(rest, 1):
+            z = art.get("zh") or {}
+            eh = est_entry_height(k, art.get("title", ""), z.get("title", ""))
+            if cur_batch and cur_h + eh > max_content_h:
+                batches.append(cur_batch)
+                cur_batch = [(k, art)]
+                cur_h = 0.14 + eh
+            else:
+                cur_batch.append((k, art))
+                cur_h += eh
+        if cur_batch:
+            batches.append(cur_batch)
+
+        for batch in batches:
             sl = prs.slides.add_slide(toc_layout)
             for sh in sl.placeholders:
                 if sh.placeholder_format.idx == 10 and sh.has_text_frame:
                     tf = sh.text_frame; tf.clear()
                     p = tf.paragraphs[0]; p.alignment = PP_ALIGN.CENTER
                     ph.add_run(p, "其他文献", size=20, bold=True, color=ph.C_DARK)
-            tb_list = sl.shapes.add_textbox(Inches(0.30), Inches(0.82), Inches(12.75), Inches(6.16))
+            tb_list = sl.shapes.add_textbox(Inches(0.36), Inches(0.78), Inches(12.60), Inches(6.15))
             tb_list.text_frame.word_wrap = True
-            for k, art in enumerate(batch):
-                no = start_no + i + k
+            for k, (no, art) in enumerate(batch):
                 z = art.get("zh") or {}
                 p_en = tb_list.text_frame.paragraphs[0] if k == 0 else tb_list.text_frame.add_paragraph()
-                ph.add_run(p_en, f"{no}、{art.get('title', '')}", size=14, bold=True, color=ph.C_DARK)
+                p_en.space_before = Pt(1.5 if k > 0 else 0)
+                p_en.space_after = Pt(0.5)
+                ph.add_run(p_en, f"{no}、{art.get('title', '')}", size=12.5, bold=True, color=ph.C_DARK)
                 if z.get("title"):
                     p_zh = tb_list.text_frame.add_paragraph()
-                    ph.add_run(p_zh, z["title"], size=14, bold=True, color=RGBColor(0xFF, 0x00, 0x00))
+                    p_zh.space_after = Pt(2.0)
+                    ph.add_run(p_zh, z["title"], size=12.5, bold=True, color=RGBColor(0xFF, 0x00, 0x00))
 
     ph.finalize_and_save(prs, args.out, include_last_page_num=True)
     print(f"Generated {len(prs.slides)} slides ({len(feat)} featured, {len(rest)} listed) -> {args.out}")

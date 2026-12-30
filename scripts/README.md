@@ -10,3 +10,5 @@
 - [`stylekit-bridge/`](./stylekit-bridge/README.md)：通用全站换肤桥接模块（151 套主题变量，零 CORS 依赖）。
 - [`gas_notebooklm_sync.js`](./gas_notebooklm_sync.js) / [`Pull-CloudJournals.ps1`](./Pull-CloudJournals.ps1)：Google Apps Script 双语同步与本地归档拉取脚本。
 - **勿放**未发表原始实验数据、超大文件（> 5 MB）或任何 API 密钥。
+- `audit_sut_docx.py`：Word（`.docx`）全量格式审计脚本（`--mode course|proposal`），一次核验 `docDefaults zh-CN`、标题字号加粗与 run 级覆写、动态 2 字符缩进（`firstLineChars="200"`）、固定行距、图题/表题及参考文献格式（零异常退出码 `0`）。
+- `qq_mail_fetch.py`：零依赖 QQ 邮箱 IMAP SSL 查信与文献传递 PDF 自动拉取脚本（从本机/用户环境变量读取 `QQ_MAIL_USER` 与 `QQ_MAIL_AUTH_CODE`，严禁落盘密码或授权码）。

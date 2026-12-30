@@ -4,25 +4,176 @@ from pptx import Presentation
 from pptx.util import Inches, Pt
 from pptx.dml.color import RGBColor
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
+from pptx.enum.shapes import MSO_SHAPE
 from pptx.oxml import parse_xml
 from pptx.oxml.ns import nsdecls, qn
 
-# Customize via environment variables or place master_template.pptx / toc_template.pptx under shared/templates/ppt/.
-HERE = os.path.dirname(os.path.abspath(__file__))
-TMPL_PPT_DIR = os.path.join(os.path.dirname(HERE), 'templates', 'ppt')
-TEMPLATE_BASE = os.environ.get('PPT_MASTER_TEMPLATE', os.path.join(TMPL_PPT_DIR, 'master_template.pptx'))
-TEMPLATE_EXAMPLE = os.environ.get('PPT_EXAMPLE_TEMPLATE', os.path.join(TMPL_PPT_DIR, 'example_template.pptx'))
-TOC_TEMPLATE_BASE = os.environ.get('PPT_TOC_TEMPLATE', os.path.join(TMPL_PPT_DIR, 'toc_template.pptx'))
+TEMPLATE_BASE = r'<WORKSPACE_DIR>\shared\templates\ppt\master_template.pptx'
+TEMPLATE_EXAMPLE = r'<WORKSPACE_DIR>\shared\templates\ppt\example_template.pptx'
+TOC_TEMPLATE_BASE = r'<WORKSPACE_DIR>\shared\templates\ppt\toc_digest_template.pptx'
 
 FONT = '微软雅黑'
 C_GREEN = RGBColor(0x00, 0x7A, 0x37)
 C_RED = RGBColor(0xC0, 0x00, 0x00)
 C_BLUE = RGBColor(0x00, 0x33, 0xCC)
-C_NAVY = RGBColor(0x03, 0x41, 0x7E)
-C_ACCENT_BLUE = RGBColor(0x1E, 0x56, 0xA0)
+C_SUT_NAVY = RGBColor(0x03, 0x41, 0x7E)
+C_SUT_BLUE = RGBColor(0x1E, 0x56, 0xA0)
 C_DARK = RGBColor(0x26, 0x26, 0x26)
 C_GRAY = RGBColor(0x59, 0x59, 0x59)
 C_WHITE = RGBColor(0xFF, 0xFF, 0xFF)
+
+TOP_NAV_THEMES = {
+    'blue': {
+        'accent': RGBColor(0x15, 0x3F, 0x82),
+        'nav_bg': RGBColor(0xEE, 0xF2, 0xF7),
+        'border': RGBColor(0xCB, 0xD5, 0xE1),
+        'nav_off': RGBColor(0x47, 0x55, 0x69),
+    },
+    'green': {
+        'accent': RGBColor(0x18, 0x65, 0x26),
+        'nav_bg': RGBColor(0xEE, 0xF5, 0xF0),
+        'border': RGBColor(0xC8, 0xD9, 0xCE),
+        'nav_off': RGBColor(0x47, 0x5A, 0x4E),
+    },
+}
+
+
+def _resolve_top_nav_palette(theme='blue', palette=None):
+    if palette is not None:
+        return palette
+    if theme not in TOP_NAV_THEMES:
+        raise ValueError(f"Unknown top-nav theme: {theme!r}. Expected one of {sorted(TOP_NAV_THEMES)}")
+    return TOP_NAV_THEMES[theme]
+
+
+def draw_top_nav_static_chrome(target_shapes, theme='blue', palette=None):
+    """在 slide.shapes 或 layout.shapes 上绘制顶栏静态底带、分隔线、页眉竖块与双色细线。"""
+    pal = _resolve_top_nav_palette(theme=theme, palette=palette)
+    accent = pal['accent']
+    nav_bg = pal['nav_bg']
+    border = pal['border']
+
+    rects = [
+        ('顶栏底带', 0.0, 0.0, 13.333, 0.44, nav_bg),
+        ('顶栏分隔线', 0.0, 0.44, 13.333, 0.015, border),
+        ('页眉竖块', 0.42, 0.585, 0.085, 0.33, accent),
+        ('页眉主色短线', 0.42, 1.02, 2.20, 0.022, accent),
+        ('页眉浅灰长线', 2.62, 1.027, 10.29, 0.012, border),
+    ]
+    created = []
+    if hasattr(target_shapes, 'add_shape'):
+        for name, l, t, w, h, color in rects:
+            sh = target_shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(l), Inches(t), Inches(w), Inches(h))
+            sh.name = name
+            sh.fill.solid()
+            sh.fill.fore_color.rgb = color
+            sh.line.fill.background()
+            created.append(sh)
+    else:
+        sp_tree = target_shapes._spTree
+        existing_ids = []
+        for c_nv in sp_tree.findall('.//' + qn('p:cNvPr')):
+            val = c_nv.get('id')
+            if val and val.isdigit():
+                existing_ids.append(int(val))
+        next_id = max(existing_ids, default=1) + 1
+        for name, l, t, w, h, color in rects:
+            x, y, cx, cy = int(Inches(l)), int(Inches(t)), int(Inches(w)), int(Inches(h))
+            hex_clr = str(color)
+            sp_xml = (
+                f'<p:sp {nsdecls("a", "p")}>'
+                f'<p:nvSpPr>'
+                f'<p:cNvPr id="{next_id}" name="{name}"/>'
+                f'<p:cNvSpPr/>'
+                f'<p:nvPr userDrawn="1"/>'
+                f'</p:nvSpPr>'
+                f'<p:spPr>'
+                f'<a:xfrm><a:off x="{x}" y="{y}"/><a:ext cx="{cx}" cy="{cy}"/></a:xfrm>'
+                f'<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>'
+                f'<a:solidFill><a:srgbClr val="{hex_clr}"/></a:solidFill>'
+                f'<a:ln w="0"><a:noFill/></a:ln>'
+                f'<a:effectLst/>'
+                f'</p:spPr>'
+                f'<p:txBody>'
+                f'<a:bodyPr rtlCol="0" anchor="ctr"/>'
+                f'<a:lstStyle/>'
+                f'<a:p><a:pPr algn="ctr"/><a:endParaRPr lang="zh-CN" altLang="zh-CN" noProof="1" dirty="0"/></a:p>'
+                f'</p:txBody>'
+                f'</p:sp>'
+            )
+            sp_el = parse_xml(sp_xml)
+            sp_tree.insert_element_before(sp_el, 'p:extLst')
+            created.append(sp_el)
+            next_id += 1
+    return created
+
+
+def setup_top_nav_chrome(
+    slide,
+    nav_labels,
+    active_idx,
+    header_text='',
+    theme='blue',
+    palette=None,
+    draw_static_chrome=True,
+    header_size=19.5,
+):
+    """绘制顶栏横向导航与简洁页眉（无左侧边栏，内容区满宽 12.49 in）。"""
+    pal = _resolve_top_nav_palette(theme=theme, palette=palette)
+    accent = pal['accent']
+    nav_off = pal['nav_off']
+
+    if draw_static_chrome:
+        draw_top_nav_static_chrome(slide.shapes, palette=pal)
+
+    n = len(nav_labels)
+    if n == 0:
+        return
+    if n == 6:
+        item_w = 2.00
+        gap = 0.098
+    else:
+        gap = 0.10
+        item_w = (12.493 - gap * (n - 1)) / n
+    start_x = 0.42
+
+    for i, label in enumerate(nav_labels):
+        lx = start_x + i * (item_w + gap)
+        display_text = f"{i + 1:02d}  {label}"
+        if i == active_idx:
+            pill = slide.shapes.add_shape(
+                MSO_SHAPE.ROUNDED_RECTANGLE, Inches(lx), Inches(0.06), Inches(item_w), Inches(0.32)
+            )
+            pill.adjustments[0] = 0.22
+            pill.fill.solid()
+            pill.fill.fore_color.rgb = accent
+            pill.line.fill.background()
+            tf = pill.text_frame
+            tf.word_wrap = False
+            tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+            tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+            p = tf.paragraphs[0]
+            p.alignment = PP_ALIGN.CENTER
+            add_run(p, display_text, size=11.3, bold=True, color=C_WHITE)
+        else:
+            tb = slide.shapes.add_textbox(Inches(lx), Inches(0.06), Inches(item_w), Inches(0.32))
+            tf = tb.text_frame
+            tf.word_wrap = False
+            tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+            tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+            p = tf.paragraphs[0]
+            p.alignment = PP_ALIGN.CENTER
+            add_run(p, display_text, size=11.0, bold=False, color=nav_off)
+
+    if header_text:
+        eff_size = 17.5 if (len(header_text) > 38 and header_size >= 19.5) else header_size
+        htb = slide.shapes.add_textbox(Inches(0.59), Inches(0.52), Inches(12.32), Inches(0.46))
+        htf = htb.text_frame
+        htf.word_wrap = False
+        htf.vertical_anchor = MSO_ANCHOR.MIDDLE
+        htf.margin_left = htf.margin_right = htf.margin_top = htf.margin_bottom = 0
+        hp = htf.paragraphs[0]
+        add_run(hp, header_text, size=eff_size, bold=True, color=accent)
 
 def add_run(p, text, size=14, bold=False, color=C_DARK):
     r = p.add_run()
@@ -146,7 +297,7 @@ def clone_slide(prs, src_slide_idx):
 
 
 def add_three_line_table(slide, headers, rows, l=0.55, t=1.65, w=12.23, row_h=0.44,
-                         col_widths=None, accent_color=C_NAVY, font_size=12.5):
+                         col_widths=None, accent_color=C_SUT_NAVY, font_size=12.5):
     nrows = len(rows) + 1
     ncols = len(headers)
     tbl_shape = slide.shapes.add_table(nrows, ncols, Inches(l), Inches(t), Inches(w), Inches(row_h * nrows))
@@ -268,7 +419,7 @@ def fix_slide_numbers(prs, include_last=False):
                         p_el.append(r_el)
 
 
-def finalize_and_save(prs, out_path, backup_path=None, include_last_page_num=False, author=None, clean_meta=True):
+def finalize_and_save(prs, out_path, backup_path=None, include_last_page_num=False, author='', clean_meta=True):
     if backup_path and os.path.exists(out_path):
         os.makedirs(os.path.dirname(backup_path), exist_ok=True)
         shutil.copy2(out_path, backup_path)
@@ -277,10 +428,8 @@ def finalize_and_save(prs, out_path, backup_path=None, include_last_page_num=Fal
     prs.save(out_path)
     if clean_meta:
         import sys
-        if HERE not in sys.path:
-            sys.path.insert(0, HERE)
-        from clean_metadata import DEFAULT_AUTHOR, clean_ooxml_file
-        clean_ooxml_file(
-            out_path if hasattr(out_path, 'suffix') else __import__('pathlib').Path(out_path),
-            author=author or DEFAULT_AUTHOR,
-        )
+        scripts_dir = os.path.dirname(os.path.abspath(__file__))
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+        from clean_metadata import clean_ooxml_file
+        clean_ooxml_file(out_path if hasattr(out_path, 'suffix') else __import__('pathlib').Path(out_path), author=author)
